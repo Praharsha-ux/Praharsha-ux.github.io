@@ -1,0 +1,226 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Roundup case study</title>
+<meta name="description" content="How and why Roundup, an AI app that turns group chats into plans, was designed the way it was. By simple.things studio.">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Bricolage+Grotesque:opsz,wght@12..96,700;12..96,800&family=Geist:wght@400;500;600&display=swap" rel="stylesheet">
+<style>
+:root{--ink:#16213E;--ink-2:#3B4566;--muted:#69718C;--paper:#FFFFFF;--sky:#EAF1FF;--line:#D9E1EF;--tang:#FF6B1A;--tang-ink:#C2470A;--mint:#21A366;--mint-soft:#D7F4E5;--butter:#FFD84D;
+--display:"Bricolage Grotesque",system-ui,sans-serif;--body:"Geist",system-ui,sans-serif}
+*{box-sizing:border-box;margin:0}
+body{background:var(--paper);color:var(--ink);font-family:var(--body);font-size:18px;line-height:1.6;-webkit-font-smoothing:antialiased}
+a{color:inherit}
+:focus-visible{outline:3px solid var(--tang);outline-offset:3px;border-radius:6px}
+.wrap{max-width:1080px;margin:0 auto;padding:0 20px}
+.read{max-width:68ch}
+nav{display:flex;justify-content:space-between;align-items:center;padding:22px 0;font-size:15px}
+nav .brand{font-family:var(--display);font-weight:800;font-size:20px;text-decoration:none}
+nav div{display:flex;gap:18px}
+header{padding:56px 0 40px}
+header p.kicker{color:var(--muted);font-size:16px}
+h1{font-family:var(--display);font-weight:800;font-size:clamp(40px,6.4vw,76px);letter-spacing:-.035em;line-height:.98;margin-top:14px;max-width:16ch}
+.lede{font-size:21px;color:var(--ink-2);margin-top:22px;max-width:56ch}
+.facts{display:grid;grid-template-columns:repeat(4,1fr);gap:0;margin-top:44px;border-top:2px solid var(--ink)}
+.facts div{padding:16px 16px 0 0}
+.facts small{display:block;color:var(--muted);font-size:14px}
+.facts p{font-weight:600;font-size:16px;line-height:1.4}
+.hero-shot{margin-top:44px;background:var(--sky);border-radius:28px;padding:clamp(18px,4vw,44px);display:grid;grid-template-columns:1.45fr 1fr;gap:24px;align-items:center}
+.hero-shot img{width:100%;border-radius:16px;display:block;box-shadow:0 24px 60px -30px rgba(22,33,62,.5)}
+.hero-shot .ph{border-radius:16px;overflow:hidden}
+section{padding:72px 0;border-top:1px solid var(--line)}
+section .lab{color:var(--tang-ink);font-weight:600;font-size:16px}
+h2{font-family:var(--display);font-weight:800;font-size:clamp(30px,4vw,44px);letter-spacing:-.03em;line-height:1.05;margin:8px 0 22px;max-width:22ch}
+h3{font-family:var(--display);font-weight:700;font-size:23px;letter-spacing:-.02em;line-height:1.2}
+p+p{margin-top:14px}
+.quote{font-family:var(--display);font-weight:700;font-size:clamp(24px,3vw,32px);line-height:1.2;letter-spacing:-.02em;border-left:6px solid var(--butter);padding-left:20px;margin:28px 0;max-width:30ch}
+.two{display:grid;grid-template-columns:1fr 1fr;gap:20px;margin-top:28px}
+.persona{background:var(--sky);border-radius:22px;padding:24px}
+.persona p{font-size:16px;color:var(--ink-2);margin-top:8px}
+.persona ul{margin-top:12px;padding-left:20px;font-size:16px}
+.goals{list-style:none;padding:0;margin-top:24px;display:grid;gap:12px}
+.goals li{display:grid;grid-template-columns:180px 1fr;gap:20px;padding:16px 0;border-bottom:1px solid var(--line)}
+.goals b{font-family:var(--display);font-size:20px}
+.decision{display:grid;grid-template-columns:1fr 1fr;gap:28px;padding:32px 0;border-bottom:1px solid var(--line);align-items:start}
+.decision:last-child{border-bottom:0}
+.decision .no{background:#FDE3E3;border-radius:16px;padding:14px 16px;font-size:16px;margin-top:14px}
+.decision .yes{background:var(--mint-soft);border-radius:16px;padding:14px 16px;font-size:16px;margin-top:10px}
+.decision .no b,.decision .yes b{display:block;font-size:14px}
+.decision p{font-size:17px}
+table{width:100%;border-collapse:collapse;margin-top:24px;font-size:16px}
+th,td{text-align:left;padding:14px 12px 14px 0;border-bottom:1px solid var(--line);vertical-align:top}
+th{font-size:14px;color:var(--muted);font-weight:600}
+td:first-child{font-weight:600;white-space:nowrap}
+.check{list-style:none;padding:0;margin-top:22px;columns:2;column-gap:32px}
+.check li{break-inside:avoid;padding:10px 0 10px 30px;position:relative;font-size:16px}
+.check li::before{content:"";position:absolute;left:0;top:15px;width:16px;height:16px;border-radius:5px;background:var(--mint)}
+.next{display:grid;grid-template-columns:repeat(3,1fr);gap:16px;margin-top:24px}
+.next div{border:2px solid var(--ink);border-radius:20px;padding:20px}
+.next p{font-size:16px;color:var(--ink-2);margin-top:8px}
+.cta{background:var(--ink);color:#fff;border-radius:28px;padding:clamp(28px,5vw,56px);margin:24px 0 64px;display:flex;justify-content:space-between;gap:24px;align-items:center;flex-wrap:wrap}
+.cta h2{color:#fff;margin:0}
+.btn{display:inline-block;background:var(--tang);color:#fff;text-decoration:none;font-weight:600;padding:14px 22px;border-radius:999px}
+.btn.alt{background:transparent;box-shadow:inset 0 0 0 2px rgba(255,255,255,.5);margin-left:8px}
+footer{padding:28px 0 48px;color:var(--muted);font-size:15px}
+@media (max-width:760px){
+  .facts{grid-template-columns:1fr 1fr}
+  .hero-shot,.two,.decision,.next{grid-template-columns:1fr}
+  .goals li{grid-template-columns:1fr;gap:4px}
+  .check{columns:1}
+  table,thead,tbody,tr,td{display:block}
+  thead{display:none}
+  tr{padding:12px 0;border-bottom:1px solid var(--line)}
+  td{border:0;padding:2px 0}
+  .btn.alt{margin:10px 0 0}
+}
+</style>
+</head>
+<body>
+<div class="wrap">
+  <nav aria-label="Case study"><a class="brand" href="index.html">Roundup</a><div><a href="index.html">Product site</a><a href="app.html">Try the app</a></div></nav>
+
+  <header>
+    <p class="kicker">Case study by simple.things studio</p>
+    <h1>Turning a 200-message group chat into one plan</h1>
+    <p class="lede">Roundup is a concept AI app for friend groups. You paste the chat, and it gives back a date, a place, a budget and who's in. This page explains the problem, the people it's for, and why each screen works the way it does.</p>
+    <div class="facts">
+      <div><small>My role</small><p>Product design, UX writing, front-end build</p></div>
+      <div><small>Scope</small><p>Product site, working web app, design system</p></div>
+      <div><small>Tools</small><p>Figma, HTML, CSS, JavaScript</p></div>
+      <div><small>Status</small><p>Concept. The AI step is simulated in the demo.</p></div>
+    </div>
+    <div class="hero-shot">
+      <div class="ph"><img src="shots/app-desk-plan.jpg" alt="Roundup app on desktop: the new plan drawer shows a Saturday movie plan with date, place, budget and a time poll."></div>
+      <div class="ph"><img src="shots/app-phone-home.jpg" alt="Roundup app on a phone: crew list and a dinner plan card with I'm in, Maybe and Can't go buttons."></div>
+    </div>
+  </header>
+
+  <section aria-labelledby="h-problem">
+    <div class="read">
+      <p class="lab">The problem</p>
+      <h2 id="h-problem">Everyone agrees to meet. Nobody decides when.</h2>
+      <p>In most Indian friend groups, plans happen on WhatsApp. Someone asks "anyone free this weekend?", forty messages follow, and the answer is buried between memes and voice notes. The person who cares most ends up scrolling back, making a list and posting "so final?" three times.</p>
+      <p>Existing tools ask the group to leave the chat: make an account, open a poll app, fill a calendar. Groups don't do that. The plan dies in the chat it started in.</p>
+      <p class="quote">The plan is already in the chat. The job is to find it, not to start over somewhere else.</p>
+      <p>That became the design rule for everything below: Roundup reads what people already said and only asks the group for what is actually missing.</p>
+    </div>
+  </section>
+
+  <section aria-labelledby="h-users">
+    <p class="lab">Who it's for</p>
+    <h2 id="h-users">Two people in every group</h2>
+    <div class="two">
+      <div class="persona">
+        <h3>The organiser</h3>
+        <p>Usually one person, 22 to 30, who always ends up booking the table.</p>
+        <ul><li>Wants: a clear plan without chasing everyone</li><li>Frustration: repeating the same question in the group</li><li>Success: posts one link and gets answers</li></ul>
+      </div>
+      <div class="persona" style="background:#FFF3C4">
+        <h3>Everyone else</h3>
+        <p>Happy to come, not willing to install anything or read a long message.</p>
+        <ul><li>Wants: to answer in one tap</li><li>Frustration: polls that need a sign-up</li><li>Success: knows when and where without scrolling</li></ul>
+      </div>
+    </div>
+  </section>
+
+  <section aria-labelledby="h-goals">
+    <p class="lab">Goals</p>
+    <h2 id="h-goals">What a good version would change</h2>
+    <ul class="goals">
+      <li><b>Time to a plan</b><span>From pasting a chat to a shareable plan in under 30 seconds.</span></li>
+      <li><b>Replies, not sign-ups</b><span>Friends can RSVP from a link without making an account. Target: 70% of a group answers within a day.</span></li>
+      <li><b>Trust the AI</b><span>Every plan explains why it picked that day and place, so the organiser can check it before sharing.</span></li>
+      <li><b>Plans that happen</b><span>Track how many saved plans move to "Past" with people marked as there.</span></li>
+    </ul>
+  </section>
+
+  <section aria-labelledby="h-dec">
+    <p class="lab">Key decisions</p>
+    <h2 id="h-dec">Why the screens work the way they do</h2>
+
+    <div class="decision">
+      <div><h3>The chat collapses into a ticket</h3><p>On the product site, the demo chat pulls into a single card shaped like a ticket. That one animation explains the whole product in two seconds, so the page needs less text.</p></div>
+      <div><div class="no"><b>Considered</b>A feature list with icons. Readers skim it and still don't know what the app does.</div><div class="yes"><b>Chosen</b>A live demo in the hero with three sample chats to try.</div></div>
+    </div>
+
+    <div class="decision">
+      <div><h3>Show the AI's work while it thinks</h3><p>Instead of a spinner, the app shows four short steps (reading messages, finding dates, spotting places, writing the plan) with a skeleton below. People wait longer when they can see progress, and they understand what the AI is looking for.</p></div>
+      <div><div class="no"><b>Considered</b>A generic "Generating..." spinner.</div><div class="yes"><b>Chosen</b>Step list plus skeleton, then the plan types itself in.</div></div>
+    </div>
+
+    <div class="decision">
+      <div><h3>Every plan says "why this plan"</h3><p>AI that hides its reasoning gets ignored or blindly trusted. A short reason under each plan ("Tanvi can't do Friday, so Saturday") lets the organiser catch mistakes before the group sees them.</p></div>
+      <div><div class="no"><b>Considered</b>A confidence percentage. It sounds precise but tells the user nothing they can act on.</div><div class="yes"><b>Chosen</b>One plain sentence quoting what people said.</div></div>
+    </div>
+
+    <div class="decision">
+      <div><h3>Only ask the group what's still open</h3><p>If the chat already settled the day, Roundup doesn't make a poll for it. The time poll only appears for the detail people disagreed on, so friends answer one question instead of five.</p></div>
+      <div><div class="no"><b>Considered</b>A full poll for date, place and budget every time.</div><div class="yes"><b>Chosen</b>A single targeted poll inside the plan.</div></div>
+    </div>
+
+    <div class="decision">
+      <div><h3>Undo instead of "Are you sure?"</h3><p>Cancelling a plan happens straight away with an Undo button in the toast. Confirm dialogs slow down every action to protect against a rare mistake; Undo protects against the mistake without the slowdown.</p></div>
+      <div><div class="no"><b>Considered</b>A confirm dialog before cancelling.</div><div class="yes"><b>Chosen</b>Instant action plus a 6-second Undo.</div></div>
+    </div>
+
+    <div class="decision">
+      <div><h3>Bright, not "AI purple"</h3><p>Most AI apps use dark violet gradients. Roundup is about going out with friends, so it uses tangerine, mint and butter yellow on white, with a rounded display font. In dark mode it switches to deep navy rather than purple to keep the same warmth.</p></div>
+      <div><div class="no"><b>Considered</b>Dark UI with neon gradients.</div><div class="yes"><b>Chosen</b>Tangerine #FF6B1A, mint #21A366, butter #FFD84D, navy #16213E.</div></div>
+    </div>
+  </section>
+
+  <section aria-labelledby="h-patterns">
+    <p class="lab">UX patterns used</p>
+    <h2 id="h-patterns">Current patterns, each with a job</h2>
+    <table>
+      <thead><tr><th>Pattern</th><th>Where</th><th>Why it's there</th></tr></thead>
+      <tbody>
+        <tr><td>Live hero demo</td><td>Product site</td><td>Shows the product working before asking for an email.</td></tr>
+        <tr><td>Onboarding in 3 steps</td><td>App, first visit</td><td>Name, city, done. Progress bar and Skip so it never blocks anyone.</td></tr>
+        <tr><td>Command menu (Ctrl K)</td><td>App</td><td>Fast switching between crews and actions for repeat users; arrow keys and Enter work.</td></tr>
+        <tr><td>Side drawer</td><td>New plan</td><td>Keeps the crew in view behind the drawer, so the user doesn't lose their place.</td></tr>
+        <tr><td>Skeleton + streaming text</td><td>AI step</td><td>Makes the wait feel shorter and shows what the AI is doing.</td></tr>
+        <tr><td>Toasts with Undo</td><td>RSVP, save, cancel</td><td>Confirms every action in the same words as the button that triggered it.</td></tr>
+        <tr><td>Empty states that act</td><td>New crew, past tab</td><td>Each empty screen explains what goes there and offers the next step.</td></tr>
+        <tr><td>Dark mode</td><td>App</td><td>Remembered per device; navy-based to keep the brand feel.</td></tr>
+        <tr><td>Pricing toggle</td><td>Product site</td><td>Monthly and yearly prices update in place so people can compare.</td></tr>
+      </tbody>
+    </table>
+  </section>
+
+  <section aria-labelledby="h-a11y">
+    <p class="lab">Accessibility</p>
+    <h2 id="h-a11y">Built to work for everyone in the group</h2>
+    <ul class="check">
+      <li>Visible focus ring on every button, link and input</li>
+      <li>Whole app works by keyboard, including the command menu and tabs</li>
+      <li>RSVP and poll buttons announce their state to screen readers</li>
+      <li>Toasts and AI progress are read out as they change</li>
+      <li>Form errors say what's wrong and how to fix it</li>
+      <li>Animations switch off when the device asks for reduced motion</li>
+      <li>Text and buttons meet contrast guidelines in light and dark mode</li>
+      <li>Layout tested at 390px phone width and 1440px desktop</li>
+    </ul>
+  </section>
+
+  <section aria-labelledby="h-next">
+    <p class="lab">What I'd test next</p>
+    <h2 id="h-next">Open questions for real users</h2>
+    <div class="next">
+      <div><h3>Paste or connect?</h3><p>Is pasting messages easy enough, or do people expect a WhatsApp share button? Test both with five organisers.</p></div>
+      <div><h3>Link without login</h3><p>Do friends answer from a link more often than from an app invite? Measure replies per group.</p></div>
+      <div><h3>Wrong plans</h3><p>How often does the AI pick the wrong day, and do people notice from the "why" line? Track edits before sharing.</p></div>
+    </div>
+  </section>
+
+  <div class="cta">
+    <h2>Want something like this for your product?</h2>
+    <div><a class="btn" href="app.html">Try the app</a><a class="btn alt" href="index.html">See the product site</a></div>
+  </div>
+</div>
+<footer class="wrap">Roundup is a concept product designed and built by simple.things studio. Names and chats are made up.</footer>
+</body>
+</html>

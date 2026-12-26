@@ -1,0 +1,504 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Roundup: turn group chats into plans</title>
+<meta name="description" content="Roundup reads your group chat and turns 'we should meet up' into a real plan: date, place, who's in and who's paying. A concept product by simple.things studio.">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Bricolage+Grotesque:opsz,wght@12..96,500;12..96,700;12..96,800&family=Geist:wght@400;500;600&display=swap" rel="stylesheet">
+<style>
+:root{
+  --ink:#16213E; --ink-2:#3B4566; --muted:#69718C;
+  --paper:#FFFFFF; --sky:#EAF1FF; --line:#D9E1EF;
+  --tang:#FF6B1A; --tang-ink:#C2470A;
+  --mint:#21A366; --mint-soft:#D7F4E5;
+  --butter:#FFD84D;
+  --display:"Bricolage Grotesque",system-ui,sans-serif;
+  --body:"Geist",system-ui,sans-serif;
+  --r-sm:10px; --r-md:18px; --r-lg:28px;
+}
+*{box-sizing:border-box;margin:0}
+html{scroll-behavior:smooth}
+body{background:var(--paper);color:var(--ink);font-family:var(--body);font-size:17px;line-height:1.55;-webkit-font-smoothing:antialiased}
+img{max-width:100%;display:block}
+a{color:inherit}
+:focus-visible{outline:3px solid var(--tang);outline-offset:3px;border-radius:6px}
+.wrap{width:min(1160px,100% - 32px);margin-inline:auto}
+
+/* concept ribbon */
+.ribbon{background:var(--ink);color:#fff;font-size:14px;text-align:center;padding:8px 16px}
+.ribbon a{color:var(--butter);text-underline-offset:3px}
+
+/* nav */
+.nav{display:flex;align-items:center;justify-content:space-between;padding:20px 0}
+.logo{display:flex;align-items:center;gap:10px;font-family:var(--display);font-weight:800;font-size:24px;text-decoration:none;letter-spacing:-.02em}
+.logo-mark{width:30px;height:30px;border-radius:50%;background:var(--tang);position:relative}
+.logo-mark::after{content:"";position:absolute;inset:8px;border-radius:50%;border:3px solid #fff;border-right-color:transparent;transform:rotate(-40deg)}
+.nav-links{display:flex;gap:28px;align-items:center;font-size:15px}
+.nav-links a{text-decoration:none;color:var(--ink-2)}
+.nav-links a:hover{color:var(--ink)}
+.btn{display:inline-flex;align-items:center;justify-content:center;gap:8px;font:600 16px var(--body);border:0;border-radius:999px;padding:13px 22px;cursor:pointer;text-decoration:none;transition:transform .15s,background .15s}
+.btn-primary{background:var(--tang);color:#fff}
+.btn-primary:hover{background:var(--tang-ink)}
+.btn-primary:active{transform:scale(.97)}
+.btn-ghost{background:transparent;color:var(--ink);box-shadow:inset 0 0 0 2px var(--line)}
+.btn-ghost:hover{box-shadow:inset 0 0 0 2px var(--ink)}
+.nav .btn{padding:10px 18px;font-size:15px}
+@media (max-width:760px){.nav-links a:not(.btn){display:none}}
+
+/* hero */
+.hero{display:grid;grid-template-columns:1fr 1.05fr;gap:56px;align-items:center;padding:40px 0 88px}
+.hero h1{font-family:var(--display);font-weight:800;font-size:clamp(44px,6.2vw,84px);line-height:.95;letter-spacing:-.035em}
+.hero p.lede{margin-top:22px;font-size:20px;color:var(--ink-2);max-width:30ch}
+.hero-ctas{margin-top:32px;display:flex;flex-wrap:wrap;gap:12px}
+.hero-note{margin-top:18px;font-size:14px;color:var(--muted)}
+@media (max-width:900px){.hero{grid-template-columns:1fr;gap:40px;padding-top:20px}}
+
+/* demo */
+.demo{background:var(--sky);border-radius:var(--r-lg);padding:20px;position:relative}
+.demo-top{display:flex;align-items:center;justify-content:space-between;gap:12px;margin-bottom:14px;flex-wrap:wrap}
+.demo-title{font-weight:600;font-size:15px}
+.chips{display:flex;gap:6px;flex-wrap:wrap}
+.chip{font:500 14px var(--body);border:0;background:#fff;color:var(--ink-2);padding:7px 12px;border-radius:999px;cursor:pointer}
+.chip[aria-pressed="true"]{background:var(--ink);color:#fff}
+.stage{position:relative;min-height:420px}
+.chat{display:flex;flex-direction:column;gap:8px}
+.msg{max-width:82%;background:#fff;border-radius:16px 16px 16px 4px;padding:9px 13px;font-size:15px;line-height:1.4;box-shadow:0 1px 0 var(--line);transform-origin:center}
+.msg b{display:block;font-size:12px;font-weight:600;color:var(--tang-ink);margin-bottom:1px}
+.msg.me{align-self:flex-end;background:#DCF3E6;border-radius:16px 16px 4px 16px}
+.msg.me b{color:var(--mint)}
+.demo-bar{margin-top:16px;display:flex;align-items:center;justify-content:space-between;gap:12px;flex-wrap:wrap}
+.demo-bar small{color:var(--muted);font-size:13px}
+
+/* collapse animation */
+.stage.rounding .msg{animation:suck .55s cubic-bezier(.5,0,.75,0) forwards}
+@keyframes suck{to{transform:translate(var(--dx,0),var(--dy,0)) scale(.2);opacity:0}}
+
+/* ticket */
+.ticket{position:absolute;inset:8px 6px;display:none;background:#fff;border-radius:var(--r-md);box-shadow:0 18px 40px -18px rgba(22,33,62,.35);overflow:hidden}
+.stage.done .chat{display:none}
+.stage.done .ticket{display:grid;grid-template-rows:auto auto auto;position:relative;inset:auto;margin:4px 2px;animation:pop .5s cubic-bezier(.2,1.4,.4,1)}
+.stage.done{min-height:0}
+@keyframes pop{from{transform:scale(.6) rotate(-3deg);opacity:0}to{transform:none;opacity:1}}
+.ticket-head{background:var(--tang);color:#fff;padding:18px 22px}
+.ticket-head span{font-size:13px;opacity:.9}
+.ticket-head h3{font-family:var(--display);font-weight:800;font-size:30px;line-height:1.05;letter-spacing:-.02em;margin-top:2px}
+.perf{height:18px;background:radial-gradient(circle at 9px 0,transparent 8px,#fff 8.5px) -9px 0/18px 18px repeat-x;margin-top:-9px}
+.ticket-body{padding:6px 22px 20px;display:grid;grid-template-columns:1fr 1fr;gap:14px 20px;align-content:start}
+.field small{display:block;font-size:12px;color:var(--muted)}
+.field p{font-weight:600;font-size:16px}
+.field.wide{grid-column:1/-1}
+.who{display:flex;flex-wrap:wrap;gap:6px;margin-top:4px}
+.who span{font-size:13px;padding:4px 10px;border-radius:999px;background:var(--mint-soft);color:#145C3B}
+.who span.maybe{background:#FFF3C4;color:#7A5B00}
+.typing::after{content:"▍";animation:blink 1s steps(1) infinite;color:var(--tang)}
+@keyframes blink{50%{opacity:0}}
+.ticket-actions{grid-column:1/-1;display:flex;gap:8px;margin-top:4px;flex-wrap:wrap}
+.ticket-actions .btn{padding:9px 16px;font-size:14px}
+
+/* sections */
+section{padding:88px 0}
+.sec-h{font-family:var(--display);font-weight:800;font-size:clamp(34px,4.4vw,54px);line-height:1;letter-spacing:-.03em;max-width:18ch}
+.sec-p{margin-top:16px;color:var(--ink-2);font-size:19px;max-width:52ch}
+
+/* steps (a real sequence) */
+.steps{margin-top:44px;display:grid;grid-template-columns:repeat(3,1fr);gap:20px;counter-reset:s;list-style:none;padding:0}
+.steps li{counter-increment:s;border-top:3px solid var(--ink);padding-top:16px}
+.steps li::before{content:counter(s);font-family:var(--display);font-weight:800;font-size:44px;line-height:1;color:var(--tang)}
+.steps h3{font-size:20px;margin-top:10px}
+.steps p{color:var(--ink-2);margin-top:6px;font-size:16px}
+@media (max-width:760px){.steps{grid-template-columns:1fr}}
+
+/* features: asymmetric */
+.feat-grid{margin-top:44px;display:grid;grid-template-columns:1.3fr 1fr;grid-auto-rows:minmax(220px,auto);gap:16px}
+.feat{border-radius:var(--r-lg);padding:28px;position:relative;overflow:hidden}
+.feat h3{font-family:var(--display);font-weight:700;font-size:26px;letter-spacing:-.02em;line-height:1.1;max-width:16ch}
+.feat p{margin-top:10px;color:var(--ink-2);max-width:36ch}
+.f-nudge{background:var(--butter);grid-row:span 2;display:flex;flex-direction:column}
+.f-nudge .nudge-stack{margin-top:auto;padding-top:24px}
+.nudge.reply{justify-self:end;background:#DCF3E6;max-width:220px}
+.f-poll{background:var(--sky)}
+.f-split{background:var(--mint-soft)}
+.f-chat{background:var(--ink);color:#fff;grid-column:1/-1}
+.f-chat p{color:#C9D2EA}
+@media (max-width:760px){.feat-grid{grid-template-columns:1fr}.f-nudge{grid-row:auto}}
+/* mini UIs inside features */
+.nudge-stack{margin-top:24px;display:grid;gap:10px;max-width:340px}
+.nudge{background:#fff;border-radius:16px;padding:12px 14px;font-size:15px;box-shadow:0 6px 18px -10px rgba(22,33,62,.4)}
+.nudge small{display:block;color:var(--muted);font-size:12px}
+.poll{margin-top:20px;display:grid;gap:8px}
+.poll-row{position:relative;background:#fff;border-radius:12px;padding:10px 14px;font-size:15px;display:flex;justify-content:space-between;overflow:hidden;border:0;width:100%;text-align:left;cursor:pointer;font-family:inherit;color:inherit}
+.poll-row .bar{position:absolute;inset:0 auto 0 0;background:#CFE0FF;width:0;transition:width .6s cubic-bezier(.2,.8,.2,1);z-index:0}
+.poll-row span{position:relative;z-index:1}
+.poll-row[aria-pressed="true"]{box-shadow:inset 0 0 0 2px var(--ink)}
+.split-amt{margin-top:18px;font-family:var(--display);font-weight:800;font-size:52px;letter-spacing:-.03em}
+.split-amt small{font-family:var(--body);font-weight:500;font-size:16px;color:var(--ink-2);letter-spacing:0}
+.f-chat .flow{margin-top:20px;display:flex;align-items:center;gap:14px;flex-wrap:wrap;font-size:15px}
+.f-chat .pill{background:rgba(255,255,255,.1);padding:8px 14px;border-radius:999px}
+
+/* privacy */
+.privacy{display:grid;grid-template-columns:1fr 1fr;gap:48px;align-items:start}
+.privacy ul{list-style:none;padding:0;display:grid;gap:18px}
+.privacy li{padding-left:34px;position:relative}
+.privacy li::before{content:"";position:absolute;left:0;top:5px;width:20px;height:20px;border-radius:50%;background:var(--mint-soft);box-shadow:inset 0 0 0 6px var(--mint)}
+.privacy li b{display:block}
+.privacy li span{color:var(--ink-2)}
+@media (max-width:760px){.privacy{grid-template-columns:1fr}}
+
+/* pricing */
+.price-head{display:flex;justify-content:space-between;align-items:end;gap:20px;flex-wrap:wrap}
+.toggle{display:inline-flex;background:var(--sky);border-radius:999px;padding:4px}
+.toggle button{border:0;background:transparent;font:600 15px var(--body);color:var(--ink-2);padding:9px 16px;border-radius:999px;cursor:pointer}
+.toggle button[aria-pressed="true"]{background:#fff;color:var(--ink);box-shadow:0 1px 3px rgba(22,33,62,.15)}
+.toggle em{font-style:normal;color:var(--mint);font-size:13px;margin-left:4px}
+.plans{margin-top:36px;display:grid;grid-template-columns:repeat(3,1fr);gap:16px}
+.plan{border:2px solid var(--line);border-radius:var(--r-lg);padding:28px;display:flex;flex-direction:column}
+.plan.best{border-color:var(--ink);position:relative}
+.plan.best .tag{position:absolute;top:-13px;left:24px;background:var(--butter);font-size:13px;font-weight:600;padding:4px 10px;border-radius:999px}
+.plan h3{font-size:20px}
+.plan .amt{font-family:var(--display);font-weight:800;font-size:46px;letter-spacing:-.03em;margin-top:8px}
+.plan .amt small{font-family:var(--body);font-size:15px;font-weight:500;color:var(--muted);letter-spacing:0}
+.plan ul{margin:18px 0 24px;padding-left:18px;color:var(--ink-2);display:grid;gap:6px;font-size:16px}
+.plan .btn{margin-top:auto}
+@media (max-width:900px){.plans{grid-template-columns:1fr}}
+
+/* faq */
+.faq{margin-top:36px;max-width:780px}
+.faq details{border-bottom:1px solid var(--line)}
+.faq summary{list-style:none;cursor:pointer;padding:20px 40px 20px 0;font-weight:600;font-size:18px;position:relative}
+.faq summary::-webkit-details-marker{display:none}
+.faq summary::after{content:"";position:absolute;right:6px;top:50%;width:12px;height:12px;border-right:2.5px solid var(--ink);border-bottom:2.5px solid var(--ink);transform:translateY(-70%) rotate(45deg);transition:transform .2s}
+.faq details[open] summary::after{transform:translateY(-30%) rotate(225deg)}
+.faq details p{padding:0 0 20px;color:var(--ink-2);max-width:64ch}
+
+/* waitlist */
+.wl{background:var(--tang);color:#fff;border-radius:var(--r-lg);padding:56px;display:grid;grid-template-columns:1.1fr 1fr;gap:40px;align-items:center}
+.wl .sec-h{color:#fff}
+.wl p{color:#FFE5D6;margin-top:12px;font-size:18px}
+.wl form{display:grid;gap:10px}
+.wl label{font-size:14px;font-weight:600}
+.wl input{width:100%;font:500 17px var(--body);padding:14px 16px;border-radius:14px;border:2px solid transparent;color:var(--ink)}
+.wl input[aria-invalid="true"]{border-color:var(--ink);background:#FFF3EC}
+.wl .err{min-height:20px;font-size:14px;font-weight:600}
+.wl button{background:var(--ink);color:#fff}
+.wl button:hover{background:#0B1430}
+.wl .ok{display:none;background:#fff;color:var(--ink);border-radius:18px;padding:22px}
+.wl .ok b{font-family:var(--display);font-size:24px}
+.wl.sent form{display:none}.wl.sent .ok{display:block;animation:pop .45s cubic-bezier(.2,1.4,.4,1)}
+@media (max-width:860px){.wl{grid-template-columns:1fr;padding:32px 22px}}
+
+footer{padding:40px 0 56px;color:var(--muted);font-size:15px;display:flex;justify-content:space-between;gap:16px;flex-wrap:wrap}
+
+@media (prefers-reduced-motion:reduce){
+  *,*::before,*::after{animation-duration:.01ms!important;animation-iteration-count:1!important;transition-duration:.01ms!important;scroll-behavior:auto!important}
+}
+</style>
+</head>
+<body>
+<div class="ribbon">Concept product designed and built by simple.things studio. <a href="case-study.html">Read the case study</a></div>
+
+<header class="wrap nav">
+  <a class="logo" href="#top" aria-label="Roundup home"><span class="logo-mark" aria-hidden="true"></span>Roundup</a>
+  <nav class="nav-links" aria-label="Main">
+    <a href="#how">How it works</a>
+    <a href="#pricing">Pricing</a>
+    <a href="#faq">FAQ</a>
+    <a class="btn btn-primary" href="app.html">Open the app</a>
+  </nav>
+</header>
+
+<main id="top">
+  <div class="wrap hero">
+    <div>
+      <h1>Your group chat already planned it. You just can't find the plan.</h1>
+      <p class="lede">Roundup reads the chaos and hands back one plan: when, where, who's in and who's paying.</p>
+      <div class="hero-ctas">
+        <a class="btn btn-primary" href="#join">Join the waitlist</a>
+        <a class="btn btn-ghost" href="app.html">Try the app</a>
+      </div>
+      <p class="hero-note">Try it on the right. Pick a chat, then round it up.</p>
+    </div>
+
+    <div class="demo" aria-label="Live demo">
+      <div class="demo-top">
+        <span class="demo-title" id="demo-title">Hostel gang, 214 unread</span>
+        <div class="chips" role="group" aria-label="Choose a sample chat">
+          <button class="chip" aria-pressed="true" data-chat="dinner">Dinner</button>
+          <button class="chip" aria-pressed="false" data-chat="trek">Weekend trek</button>
+          <button class="chip" aria-pressed="false" data-chat="movie">Movie night</button>
+        </div>
+      </div>
+      <div class="stage" id="stage">
+        <div class="chat" id="chat" aria-live="polite"></div>
+        <article class="ticket" aria-live="polite" aria-labelledby="t-title">
+          <div class="ticket-head"><span id="t-kind">Plan</span><h3 id="t-title"></h3></div>
+          <div class="perf" aria-hidden="true"></div>
+          <div class="ticket-body">
+            <div class="field"><small>When</small><p id="t-when"></p></div>
+            <div class="field"><small>Where</small><p id="t-where"></p></div>
+            <div class="field"><small>Budget</small><p id="t-budget"></p></div>
+            <div class="field"><small>Booking</small><p id="t-book"></p></div>
+            <div class="field wide"><small>Who's in</small><div class="who" id="t-who"></div></div>
+            <div class="ticket-actions">
+              <button class="btn btn-primary" id="share">Share to the group</button>
+              <button class="btn btn-ghost" id="again">Back to the chat</button>
+            </div>
+          </div>
+        </article>
+      </div>
+      <div class="demo-bar">
+        <small id="demo-hint">7 messages, zero decisions</small>
+        <button class="btn btn-primary" id="roundup">Round it up</button>
+      </div>
+    </div>
+  </div>
+
+  <section id="how">
+    <div class="wrap">
+      <h2 class="sec-h">From "we should meet" to a booked table in three steps.</h2>
+      <ol class="steps">
+        <li><h3>Add your group</h3><p>Export the chat from WhatsApp or paste the last few messages. Roundup only reads what you give it.</p></li>
+        <li><h3>Get one plan</h3><p>It finds the dates people can do, the places they mentioned and the budget nobody said out loud.</p></li>
+        <li><h3>Lock it in</h3><p>Everyone taps in, maybe or out. Roundup reminds the stragglers so you don't have to.</p></li>
+      </ol>
+    </div>
+  </section>
+
+  <section style="padding-top:0">
+    <div class="wrap">
+      <h2 class="sec-h">The boring parts of making plans, handled.</h2>
+      <div class="feat-grid">
+        <article class="feat f-nudge">
+          <h3>Nudges that sound like a friend, not an app</h3>
+          <p>Roundup follows up with people who haven't answered, in the tone your group already uses.</p>
+          <div class="nudge-stack" aria-hidden="true">
+            <div class="nudge"><small>To Karthik, Thursday 7:02 pm</small>Bro, Saturday dinner. In or not? Table's for 6.</div>
+            <div class="nudge"><small>To Meghana, Thursday 7:02 pm</small>We moved it to 8 so you can make it after class 🙂</div>
+            <div class="nudge reply"><small>Karthik, 7:05 pm</small>In 👍 who's driving</div>
+          </div>
+        </article>
+        <article class="feat f-poll">
+          <h3>Polls that close themselves</h3>
+          <p>Tap to vote. When most people agree, the plan updates.</p>
+          <div class="poll" id="poll">
+            <button class="poll-row" aria-pressed="false" data-v="5"><span class="bar"></span><span>Sat 8 pm</span><span class="pct">0%</span></button>
+            <button class="poll-row" aria-pressed="false" data-v="2"><span class="bar"></span><span>Sun 1 pm</span><span class="pct">0%</span></button>
+          </div>
+        </article>
+        <article class="feat f-split">
+          <h3>Split the bill before anyone asks</h3>
+          <p>Budget per head, worked out from what people said they'd spend.</p>
+          <p class="split-amt">₹650 <small>per person, 6 people</small></p>
+        </article>
+        <article class="feat f-chat">
+          <h3>Works with the chat you already have</h3>
+          <p>No new group to join. Roundup sits beside WhatsApp, not instead of it.</p>
+          <div class="flow" aria-hidden="true"><span class="pill">WhatsApp export</span><span>to</span><span class="pill">Roundup</span><span>to</span><span class="pill">One link back in the group</span></div>
+        </article>
+      </div>
+    </div>
+  </section>
+
+  <section style="padding-top:0">
+    <div class="wrap privacy">
+      <div>
+        <h2 class="sec-h">Your chats stay your chats.</h2>
+        <p class="sec-p">A plan is the only thing Roundup keeps. The messages it read to make it are deleted straight away.</p>
+      </div>
+      <ul>
+        <li><b>Read once, then deleted</b><span>Messages are processed to make the plan and never stored.</span></li>
+        <li><b>You choose what it sees</b><span>Paste ten messages or export the whole chat. Nothing is read in the background.</span></li>
+        <li><b>No ads, ever</b><span>We charge groups that plan a lot, not advertisers.</span></li>
+      </ul>
+    </div>
+  </section>
+
+  <section id="pricing" style="padding-top:0">
+    <div class="wrap">
+      <div class="price-head">
+        <h2 class="sec-h">Free for the occasional plan.</h2>
+        <div class="toggle" role="group" aria-label="Billing period">
+          <button aria-pressed="true" data-period="m">Monthly</button>
+          <button aria-pressed="false" data-period="y">Yearly <em>2 months free</em></button>
+        </div>
+      </div>
+      <div class="plans">
+        <article class="plan">
+          <h3>Solo</h3><p class="amt" data-m="₹0" data-y="₹0">₹0 <small>forever</small></p>
+          <ul><li>3 plans a month</li><li>Polls and RSVPs</li><li>One group</li></ul>
+          <a class="btn btn-ghost" href="app.html">Start free</a>
+        </article>
+        <article class="plan best">
+          <span class="tag">Most groups pick this</span>
+          <h3>Crew</h3><p class="amt" data-m="₹99" data-y="₹82">₹99 <small>a month</small></p>
+          <ul><li>Unlimited plans</li><li>Friendly nudges</li><li>Bill splitting</li><li>Up to 5 groups</li></ul>
+          <a class="btn btn-primary" href="#join">Join the waitlist</a>
+        </article>
+        <article class="plan">
+          <h3>Club</h3><p class="amt" data-m="₹499" data-y="₹416">₹499 <small>a month</small></p>
+          <ul><li>For run clubs and communities</li><li>Event pages with RSVPs</li><li>Attendance history</li></ul>
+          <a class="btn btn-ghost" href="#join">Talk to us</a>
+        </article>
+      </div>
+    </div>
+  </section>
+
+  <section id="faq" style="padding-top:0">
+    <div class="wrap">
+      <h2 class="sec-h">Questions groups ask</h2>
+      <div class="faq">
+        <details><summary>Does everyone in the group need the app?</summary><p>No. One person adds the chat. Everyone else gets a link that opens in their browser, where they tap in, maybe or out.</p></details>
+        <details><summary>Can it book the restaurant?</summary><p>Not yet. It gives you the place, the time and the head count, so the booking call takes ten seconds.</p></details>
+        <details><summary>What if the chat is in Telugu or Hindi?</summary><p>Roundup understands English, Hindi and Telugu, including the mix most groups actually type in.</p></details>
+        <details><summary>Is my chat used to train AI?</summary><p>No. Messages are read once to make your plan and then deleted.</p></details>
+      </div>
+    </div>
+  </section>
+
+  <section id="join" style="padding-top:0">
+    <div class="wrap">
+      <div class="wl" id="wl">
+        <div>
+          <h2 class="sec-h">Get early access for your group.</h2>
+          <p>We're letting groups in every Friday. Add your email and we'll send the invite.</p>
+        </div>
+        <div>
+          <form id="wl-form" novalidate>
+            <label for="email">Email</label>
+            <input id="email" type="email" autocomplete="email" placeholder="you@example.com" aria-describedby="email-err">
+            <p class="err" id="email-err" role="alert"></p>
+            <button class="btn" type="submit">Join the waitlist</button>
+          </form>
+          <div class="ok" role="status"><b>You're on the list.</b><p style="color:var(--ink-2);margin-top:6px;font-size:16px">Invites go out on Fridays. Check your inbox, and your spam folder, just in case.</p></div>
+        </div>
+      </div>
+    </div>
+  </section>
+</main>
+
+<footer class="wrap">
+  <span>Roundup is a concept product. No real data is collected on this page.</span>
+  <a href="case-study.html">Read how it was designed</a>
+</footer>
+
+<script>
+const CHATS={
+  dinner:{title:"Hostel gang, 214 unread",msgs:[
+    ["Karthik","guys we haven't met since diwali 😭"],
+    ["Meghana","saturday? i have class till 7"],
+    ["Rohit","that biryani place in gachibowli?? or something new"],
+    ["Me","sat works. not above 700 pls"],
+    ["Ananya","in!! but after 8"],
+    ["Karthik","rohit book na"],
+    ["Rohit","why always me 💀"]],
+    plan:{kind:"Dinner",title:"Saturday biryani, finally",when:"Sat 22 Nov, 8:15 pm",where:"Gachibowli, near DLF",budget:"₹650 a head",book:"Table for 6, Rohit (again)",who:[["Karthik",1],["Meghana",1],["Rohit",1],["Ananya",1],["You",1],["Sai",0]]}},
+  trek:{title:"Weekend warriors, 89 unread",msgs:[
+    ["Divya","ananthagiri hills this weekend?"],
+    ["Me","sunrise trek!! i'll drive"],
+    ["Pranav","car fits 4 only"],
+    ["Divya","then 2 bikes also"],
+    ["Pranav","leaving 4:30am is crazy but ok"],
+    ["Sneha","i'll get breakfast stuff"],
+    ["Me","sunday better, saturday rain"]],
+    plan:{kind:"Trek",title:"Sunrise at Ananthagiri",when:"Sun 23 Nov, leave 4:30 am",where:"Ananthagiri Hills, 80 km",budget:"₹400 a head, fuel and food",book:"Your car + 2 bikes",who:[["Divya",1],["You",1],["Pranav",1],["Sneha",1],["Arjun",0]]}},
+  movie:{title:"Office lunch crew, 41 unread",msgs:[
+    ["Neha","new marvel one on friday?"],
+    ["Imran","imax or nothing"],
+    ["Me","imax is 650 though"],
+    ["Neha","regular then, 9pm show"],
+    ["Imran","fine 😤"],
+    ["Tanvi","can't fri, sat?"],
+    ["Neha","sat 9pm everyone?"]],
+    plan:{kind:"Movie",title:"Saturday night show",when:"Sat 22 Nov, 9:00 pm",where:"PVR, Inorbit Mall",budget:"₹280 a ticket",book:"5 seats, row G",who:[["Neha",1],["Imran",1],["You",1],["Tanvi",1],["Varun",0]]}}
+};
+const reduce=matchMedia('(prefers-reduced-motion: reduce)').matches;
+const $=s=>document.querySelector(s);
+const stage=$('#stage'),chat=$('#chat'),btn=$('#roundup');
+let current='dinner',busy=false;
+
+function renderChat(key){
+  const c=CHATS[key];current=key;
+  $('#demo-title').textContent=c.title;
+  chat.innerHTML=c.msgs.map(([n,t])=>`<div class="msg${n==='Me'?' me':''}"><b>${n==='Me'?'You':n}</b>${t}</div>`).join('');
+  $('#demo-hint').textContent=`${c.msgs.length} messages, zero decisions`;
+  stage.classList.remove('done','rounding');
+  btn.textContent='Round it up';btn.disabled=false;
+}
+function typeInto(el,text){
+  return new Promise(res=>{
+    if(reduce){el.textContent=text;return res();}
+    el.textContent='';el.classList.add('typing');let i=0;
+    const t=setInterval(()=>{el.textContent=text.slice(0,++i);if(i>=text.length){clearInterval(t);el.classList.remove('typing');res();}},22);
+  });
+}
+async function roundUp(){
+  if(busy)return;busy=true;
+  const p=CHATS[current].plan;
+  btn.disabled=true;btn.textContent='Reading 7 messages…';
+  const box=stage.getBoundingClientRect();
+  chat.querySelectorAll('.msg').forEach((m,i)=>{
+    const r=m.getBoundingClientRect();
+    m.style.setProperty('--dx',(box.left+box.width/2-(r.left+r.width/2))+'px');
+    m.style.setProperty('--dy',(box.top+box.height/2-(r.top+r.height/2))+'px');
+    m.style.animationDelay=(i*45)+'ms';
+  });
+  stage.classList.add('rounding');
+  await new Promise(r=>setTimeout(r,reduce?0:850));
+  ['#t-title','#t-when','#t-where','#t-budget','#t-book'].forEach(s=>$(s).textContent='');
+  $('#t-who').innerHTML='';$('#t-kind').textContent=p.kind+' plan';
+  stage.classList.add('done');
+  await typeInto($('#t-title'),p.title);
+  await typeInto($('#t-when'),p.when);
+  await typeInto($('#t-where'),p.where);
+  await typeInto($('#t-budget'),p.budget);
+  await typeInto($('#t-book'),p.book);
+  $('#t-who').innerHTML=p.who.map(([n,y])=>`<span class="${y?'':'maybe'}">${n}${y?'':', maybe'}</span>`).join('');
+  btn.textContent='Plan ready';
+  $('#demo-hint').textContent=`${p.who.filter(w=>w[1]).length} people in, 1 to nudge`;
+  busy=false;
+}
+btn.addEventListener('click',roundUp);
+$('#again').addEventListener('click',()=>renderChat(current));
+$('#share').addEventListener('click',e=>{e.currentTarget.textContent='Link copied';setTimeout(()=>e.currentTarget.textContent='Share to the group',1800)});
+document.querySelectorAll('.chip').forEach(c=>c.addEventListener('click',()=>{
+  if(busy)return;
+  document.querySelectorAll('.chip').forEach(x=>x.setAttribute('aria-pressed',x===c));
+  renderChat(c.dataset.chat);
+}));
+renderChat('dinner');
+
+// poll
+const rows=[...document.querySelectorAll('.poll-row')];
+function paintPoll(){
+  const total=rows.reduce((a,r)=>a+(+r.dataset.v),0);
+  rows.forEach(r=>{const pct=Math.round(r.dataset.v/total*100);r.querySelector('.bar').style.width=pct+'%';r.querySelector('.pct').textContent=pct+'%';});
+}
+rows.forEach(r=>r.addEventListener('click',()=>{
+  const was=rows.find(x=>x.getAttribute('aria-pressed')==='true');
+  if(was===r)return;
+  if(was){was.dataset.v=+was.dataset.v-1;was.setAttribute('aria-pressed','false');}
+  r.dataset.v=+r.dataset.v+1;r.setAttribute('aria-pressed','true');paintPoll();
+}));
+let painted=false;const io=new IntersectionObserver(es=>{if(es[0].isIntersecting&&!painted){painted=true;paintPoll();io.disconnect();}},{threshold:.5});io.observe($('#poll'));
+setTimeout(()=>{if(!painted){painted=true;paintPoll();}},2500);
+
+// pricing toggle
+document.querySelectorAll('.toggle button').forEach(b=>b.addEventListener('click',()=>{
+  document.querySelectorAll('.toggle button').forEach(x=>x.setAttribute('aria-pressed',x===b));
+  const y=b.dataset.period==='y';
+  document.querySelectorAll('.amt').forEach(a=>{const v=a.dataset[y?'y':'m'];if(v==='₹0')return;a.innerHTML=`${v} <small>a month${y?', billed yearly':''}</small>`;});
+}));
+
+// waitlist
+$('#wl-form').addEventListener('submit',e=>{
+  e.preventDefault();
+  const i=$('#email'),err=$('#email-err'),v=i.value.trim();
+  const msg=!v?'Add your email to join.':!/^[^\s@]+@[^\s@]+\.[^\s@]{2,}$/.test(v)?'That email is missing something. Check for an @ and a domain.':'';
+  i.setAttribute('aria-invalid',!!msg);err.textContent=msg;
+  if(!msg)$('#wl').classList.add('sent');else i.focus();
+});
+</script>
+</body>
+</html>

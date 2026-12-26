@@ -1,0 +1,371 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Loopwear admin</title>
+<meta name="description" content="Loopwear admin dashboard: orders, seller checks, payouts and rewards for a campus resale marketplace. Concept by simple.things studio.">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Familjen+Grotesk:wght@600;700&family=Figtree:wght@400;500;600;700&display=swap" rel="stylesheet">
+<style>
+:root{--forest:#0F3D2E;--forest-2:#1C5A44;--pink:#FF7AA8;--pink-soft:#FFE3EE;--lime:#C6F36B;--lime-soft:#EEFBD6;--mist:#F2F5F3;--line:#DCE5DF;--ink:#10201A;--muted:#5E6F67;--paper:#fff;--amber:#F2B233;--amber-soft:#FFF2D6;--red:#C93636;--red-soft:#FDE3E3;--blue-soft:#E3ECFA;
+--display:"Familjen Grotesk",system-ui,sans-serif;--body:"Figtree",system-ui,sans-serif}
+*{box-sizing:border-box;margin:0}
+body{font-family:var(--body);color:var(--ink);background:var(--mist);font-size:15px;-webkit-font-smoothing:antialiased}
+button,input,select{font:inherit;color:inherit}
+button{cursor:pointer}
+:focus-visible{outline:3px solid var(--pink);outline-offset:2px;border-radius:8px}
+.sr{position:absolute;width:1px;height:1px;overflow:hidden;clip:rect(0 0 0 0)}
+.shell{display:grid;grid-template-columns:232px 1fr;min-height:100vh}
+.side{background:var(--forest);color:#DDEBE3;padding:22px 14px;display:flex;flex-direction:column;gap:4px;position:sticky;top:0;height:100vh}
+.logo{font-family:var(--display);font-size:22px;color:#fff;padding:0 10px 4px;display:flex;align-items:center;gap:8px}
+.logo i{width:22px;height:22px;border-radius:50%;border:5px solid var(--lime);border-right-color:var(--pink)}
+.side .env{font-size:12px;color:var(--lime);padding:0 10px 18px}
+.nav{display:flex;align-items:center;gap:10px;border:0;background:none;color:inherit;padding:10px;border-radius:12px;text-align:left;font-weight:600;width:100%}
+.nav svg{width:19px;height:19px;flex:none}
+.nav:hover{background:rgba(255,255,255,.08)}
+.nav[aria-current="page"]{background:var(--lime);color:var(--forest)}
+.nav .n{margin-left:auto;background:var(--pink);color:var(--ink);border-radius:999px;font-size:12px;padding:1px 8px}
+.side .grow{flex:1}
+.me{display:flex;gap:10px;align-items:center;padding:10px;border-top:1px solid rgba(255,255,255,.12);font-size:13px}
+.me b{display:block;color:#fff}
+.me span.av{width:34px;height:34px;border-radius:50%;background:var(--pink);display:grid;place-items:center;font-weight:700;color:var(--ink)}
+.side a{color:var(--lime);font-size:13px;padding:6px 10px}
+
+main{padding:26px clamp(16px,3vw,36px) 60px;min-width:0}
+.head{display:flex;justify-content:space-between;align-items:end;gap:16px;flex-wrap:wrap;margin-bottom:22px}
+.head h1{font-family:var(--display);font-size:34px;letter-spacing:-.03em;line-height:1}
+.head p{color:var(--muted);margin-top:6px}
+.range{display:flex;background:var(--paper);border-radius:12px;padding:4px;border:1px solid var(--line)}
+.range button{border:0;background:none;padding:7px 12px;border-radius:9px;font-weight:600;color:var(--muted)}
+.range button[aria-pressed="true"]{background:var(--forest);color:#fff}
+.panel{background:var(--paper);border-radius:20px;border:1px solid var(--line)}
+.kpis{display:grid;grid-template-columns:repeat(4,1fr);gap:14px}
+.kpi{padding:18px}
+.kpi small{color:var(--muted);font-weight:600}
+.kpi b{display:block;font-family:var(--display);font-size:32px;letter-spacing:-.02em;margin-top:6px;font-variant-numeric:tabular-nums}
+.delta{display:inline-flex;gap:4px;font-size:13px;font-weight:700;border-radius:999px;padding:2px 8px;margin-top:6px}
+.up{background:var(--lime-soft);color:var(--forest-2)}
+.down{background:var(--red-soft);color:var(--red)}
+.kpi.alert{background:var(--forest);color:#fff;border-color:var(--forest)}
+.kpi.alert small{color:var(--lime)}
+.kpi.alert button{margin-top:10px;border:0;background:var(--lime);color:var(--forest);border-radius:10px;padding:7px 12px;font-weight:700}
+.row2{display:grid;grid-template-columns:1.6fr 1fr;gap:14px;margin-top:14px}
+.panel h2{font-family:var(--display);font-size:19px;letter-spacing:-.01em}
+.ph{display:flex;justify-content:space-between;align-items:center;padding:16px 18px 6px;gap:10px}
+.ph span{color:var(--muted);font-size:13px}
+.chart{padding:8px 18px 18px}
+.chart svg{width:100%;height:220px;display:block}
+.chart .bar{fill:var(--forest);transition:fill .15s}
+.chart .bar.wk{fill:#9CC2B1}
+.chart g:hover .bar,.chart g:focus .bar{fill:var(--pink)}
+.chart text{font-size:11px;fill:var(--muted);font-family:var(--body)}
+.chart .tip{font-weight:700;fill:var(--ink);font-size:12px;opacity:0}
+.chart g:hover .tip,.chart g:focus .tip{opacity:1}
+.legend{display:flex;gap:14px;font-size:13px;color:var(--muted);padding:0 18px 14px}
+.legend i{display:inline-block;width:10px;height:10px;border-radius:3px;margin-right:6px;vertical-align:-1px}
+.cats{padding:6px 18px 18px;display:grid;gap:12px}
+.cats div{display:grid;grid-template-columns:90px 1fr 54px;gap:10px;align-items:center;font-size:14px}
+.cats .track{height:10px;background:var(--mist);border-radius:5px;overflow:hidden}
+.cats .track i{display:block;height:100%;background:var(--forest);border-radius:5px}
+.cats b{text-align:right;font-variant-numeric:tabular-nums}
+
+/* tables */
+.toolbar{display:flex;gap:10px;align-items:center;flex-wrap:wrap;padding:14px 18px;border-bottom:1px solid var(--line)}
+.search{display:flex;align-items:center;gap:8px;background:var(--mist);border-radius:12px;padding:9px 12px;flex:1;min-width:200px;max-width:340px}
+.search input{border:0;background:none;outline:none;flex:1}
+.ftabs{display:flex;gap:4px;flex-wrap:wrap}
+.ftabs button{border:1px solid var(--line);background:var(--paper);border-radius:999px;padding:6px 12px;font-weight:600;font-size:14px;color:var(--muted)}
+.ftabs button[aria-pressed="true"]{background:var(--ink);border-color:var(--ink);color:#fff}
+.ftabs em{font-style:normal;opacity:.7;margin-left:4px}
+.bulk{display:none;align-items:center;gap:10px;background:var(--forest);color:#fff;padding:10px 18px}
+.bulk.on{display:flex}
+.bulk button{border:0;border-radius:10px;padding:7px 12px;font-weight:700;background:var(--lime);color:var(--forest)}
+.bulk button.ghost{background:transparent;color:#fff;box-shadow:inset 0 0 0 1.5px rgba(255,255,255,.4)}
+.tw{overflow-x:auto}
+table{width:100%;border-collapse:collapse;min-width:760px}
+th,td{text-align:left;padding:12px 14px;border-bottom:1px solid var(--line);white-space:nowrap}
+th{font-size:13px;color:var(--muted);font-weight:600;background:#FAFBFA;position:sticky;top:0}
+th button{border:0;background:none;font-weight:600;color:inherit;padding:0}
+tbody tr{cursor:pointer}
+tbody tr:hover{background:#F7FAF8}
+tbody tr[aria-selected="true"]{background:var(--lime-soft)}
+td.num{text-align:right;font-variant-numeric:tabular-nums}
+th.num{text-align:right}
+.item-cell{display:flex;gap:10px;align-items:center}
+.sw{width:32px;height:32px;border-radius:9px;flex:none}
+.pill{display:inline-flex;align-items:center;gap:6px;border-radius:999px;padding:3px 10px;font-size:13px;font-weight:700}
+.pill::before{content:"";width:7px;height:7px;border-radius:50%;background:currentColor}
+.s-new{background:var(--blue-soft);color:#2C5AA0}
+.s-packed{background:var(--amber-soft);color:#8A5A00}
+.s-shipped{background:var(--lime-soft);color:var(--forest-2)}
+.s-delivered{background:var(--mist);color:var(--muted)}
+.s-dispute{background:var(--red-soft);color:var(--red)}
+input[type=checkbox]{width:18px;height:18px;accent-color:var(--forest)}
+.foot{display:flex;justify-content:space-between;align-items:center;padding:12px 18px;color:var(--muted);font-size:14px}
+.empty{padding:48px 18px;text-align:center;color:var(--muted)}
+.empty b{display:block;color:var(--ink);font-family:var(--display);font-size:20px;margin-bottom:4px}
+
+/* drawer */
+.scrim{position:fixed;inset:0;background:rgba(16,32,26,.4);opacity:0;pointer-events:none;transition:.2s;z-index:20}
+.scrim.on{opacity:1;pointer-events:auto}
+.drawer{position:fixed;top:0;right:0;width:min(440px,100%);height:100%;background:var(--paper);z-index:21;transform:translateX(100%);transition:transform .25s cubic-bezier(.2,.8,.2,1);display:flex;flex-direction:column}
+.drawer[hidden]{display:none}
+.drawer.on{transform:none;box-shadow:-30px 0 60px -30px rgba(0,0,0,.35)}
+.drawer header{display:flex;justify-content:space-between;align-items:start;padding:20px;border-bottom:1px solid var(--line)}
+.drawer header h2{font-family:var(--display);font-size:24px}
+.drawer header p{color:var(--muted);font-size:14px;margin-top:4px}
+.x{border:0;background:var(--mist);width:36px;height:36px;border-radius:10px;font-size:16px}
+.drawer .body{padding:20px;overflow:auto;flex:1;display:grid;gap:18px;align-content:start}
+.dl{display:grid;grid-template-columns:110px 1fr;gap:8px 12px;font-size:14px}
+.dl dt{color:var(--muted)}
+.dl dd{margin:0;font-weight:600}
+.steps{list-style:none;padding:0;display:grid;gap:0}
+.steps li{display:grid;grid-template-columns:22px 1fr;gap:10px;padding-bottom:14px;position:relative;font-size:14px}
+.steps li::before{content:"";position:absolute;left:10px;top:20px;bottom:0;width:2px;background:var(--line)}
+.steps li:last-child::before{display:none}
+.steps i{width:22px;height:22px;border-radius:50%;background:var(--mist);border:2px solid var(--line)}
+.steps li.done i{background:var(--forest);border-color:var(--forest)}
+.steps small{display:block;color:var(--muted)}
+.note{background:var(--red-soft);border-radius:14px;padding:12px 14px;font-size:14px}
+.drawer footer{padding:16px 20px;border-top:1px solid var(--line);display:flex;gap:10px}
+.btn{border:0;border-radius:12px;padding:11px 16px;font-weight:700}
+.btn-main{background:var(--forest);color:#fff;flex:1}
+.btn-alt{background:var(--mist)}
+.btn-danger{background:var(--red-soft);color:var(--red)}
+.btn:disabled{opacity:.5;cursor:not-allowed}
+
+/* sellers */
+.queue{display:grid;grid-template-columns:repeat(auto-fill,minmax(280px,1fr));gap:14px}
+.seller{padding:18px;display:grid;gap:12px}
+.seller .top{display:flex;gap:12px;align-items:center}
+.seller .av{width:46px;height:46px;border-radius:50%;display:grid;place-items:center;font-weight:700}
+.seller small{color:var(--muted);display:block;font-size:13px}
+.checks{list-style:none;padding:0;display:grid;gap:6px;font-size:14px}
+.checks li::before{content:"✓";display:inline-grid;place-items:center;width:18px;height:18px;border-radius:50%;background:var(--lime);color:var(--forest);font-size:11px;font-weight:800;margin-right:8px}
+.checks li.miss::before{content:"!";background:var(--amber-soft);color:#8A5A00}
+.seller .acts{display:flex;gap:8px}
+.seller .acts .btn{flex:1}
+.seller.gone{animation:out .35s forwards}
+@keyframes out{to{opacity:0;transform:scale(.96)}}
+
+/* payouts */
+.pay-sum{display:grid;grid-template-columns:repeat(3,1fr);gap:14px;margin-bottom:14px}
+.confirm{position:fixed;inset:0;display:none;place-items:center;background:rgba(16,32,26,.45);z-index:30;padding:16px}
+.confirm.on{display:grid}
+.confirm .box{background:var(--paper);border-radius:22px;padding:24px;width:min(420px,100%)}
+.confirm h2{font-family:var(--display);font-size:24px}
+.confirm p{color:var(--muted);margin:8px 0 18px}
+.confirm .acts{display:flex;gap:10px;justify-content:flex-end}
+
+/* rewards */
+.rules{display:grid;gap:0}
+.rule{display:grid;grid-template-columns:1fr 120px 60px;gap:16px;align-items:center;padding:16px 18px;border-bottom:1px solid var(--line)}
+.rule:last-child{border-bottom:0}
+.rule small{display:block;color:var(--muted);font-size:13px}
+.rule input[type=number]{width:100%;border:1.5px solid var(--line);border-radius:10px;padding:8px 10px;text-align:right}
+.switch{width:46px;height:26px;border-radius:999px;border:0;background:var(--line);position:relative;transition:background .2s}
+.switch::after{content:"";position:absolute;top:3px;left:3px;width:20px;height:20px;border-radius:50%;background:#fff;transition:transform .2s}
+.switch[aria-checked="true"]{background:var(--forest)}
+.switch[aria-checked="true"]::after{transform:translateX(20px)}
+.cost{padding:18px}
+.cost b{font-family:var(--display);font-size:30px;display:block;margin:4px 0}
+.cost p{font-size:14px;color:var(--muted)}
+
+.toast{width:max-content;max-width:calc(100vw - 32px);position:fixed;bottom:22px;left:50%;transform:translate(-50%,20px);opacity:0;background:var(--ink);color:#fff;border-radius:14px;padding:12px 16px;display:flex;gap:14px;align-items:center;transition:.25s;z-index:40;pointer-events:none}
+.toast.on{opacity:1;transform:translate(-50%,0);pointer-events:auto}
+.toast button{border:0;background:none;color:var(--lime);font-weight:700}
+.concept{font-size:12px;color:#9DB8AB;padding:4px 10px}
+
+@media (max-width:980px){.kpis{grid-template-columns:1fr 1fr}.row2,.pay-sum{grid-template-columns:1fr}}
+@media (max-width:760px){
+ .shell{grid-template-columns:1fr}
+ .side{position:sticky;top:0;height:auto;flex-direction:row;align-items:center;overflow-x:auto;padding:10px;gap:4px;z-index:10}
+ .side .env,.side .grow,.me,.side a,.concept,.nav span.t{display:none}
+ .logo{padding:0 8px 0 4px;font-size:18px}
+ .nav{width:auto;flex:none;padding:9px}
+ .rule{grid-template-columns:1fr 90px 50px}
+ .head h1{font-size:28px}
+}
+@media (prefers-reduced-motion:reduce){*,*::before,*::after{animation:none!important;transition:none!important}}
+</style>
+</head>
+<body>
+<div class="shell">
+  <aside class="side">
+    <div class="logo"><i aria-hidden="true"></i>Loopwear</div>
+    <div class="env">Admin · Hyderabad</div>
+    <nav aria-label="Admin sections" style="display:contents" id="nav"></nav>
+    <div class="grow"></div>
+    <a href="app.html">Open buyer app</a>
+    <a href="index.html">Read the case study</a>
+    <div class="me"><span class="av" aria-hidden="true">S</span><div><b>Sweety</b>Ops lead</div></div>
+    <p class="concept">Concept dashboard. All data is made up.</p>
+  </aside>
+  <main id="main" tabindex="-1"></main>
+</div>
+
+<div class="scrim" id="scrim"></div>
+<aside class="drawer" id="drawer" role="dialog" aria-modal="true" aria-labelledby="dr-h" hidden></aside>
+<div class="confirm" id="confirm" role="dialog" aria-modal="true" aria-labelledby="cf-h"><div class="box" id="cf-box"></div></div>
+<div class="toast" id="toast" role="status" aria-live="polite"><span id="t-msg"></span><button id="t-act" hidden></button></div>
+
+<script>
+const $=s=>document.querySelector(s),$$=s=>[...document.querySelectorAll(s)];
+const money=n=>'₹'+Math.round(n).toLocaleString('en-IN');
+const ICON={
+ overview:'<path d="M4 13h6V4H4zM14 20h6v-9h-6zM4 20h6v-3H4zM14 4v3h6V4z"/>',
+ orders:'<path d="M5 8h14l-1 12H6zM9 8V6a3 3 0 0 1 6 0v2"/>',
+ sellers:'<circle cx="9" cy="8" r="3.5"/><path d="M3 20c0-3.3 2.7-6 6-6s6 2.7 6 6M16 11l2 2 4-4"/>',
+ payouts:'<rect x="3" y="6" width="18" height="13" rx="2"/><path d="M3 10h18M7 15h4"/>',
+ rewards:'<circle cx="12" cy="12" r="8"/><path d="M12 8v8M9 10.5h4.5a1.5 1.5 0 0 1 0 3H9"/>'};
+const NAMES=['Aditi R.','Rahul K.','Sneha P.','Karthik V.','Imran S.','Meghana T.','Divya N.','Ananya G.','Pranav M.','Tanvi J.','Varun D.','Neha B.'];
+const ITEMS=[['Straight-leg jeans','#7FA7D9',899],['Corduroy jacket','#C8894E',1299],['Floral midi dress','#FF9BBE',649],['Vintage band tee','#2F3B36',399],['Court sneakers','#E6E1D0',1499],['Canvas tote','#C6F36B',299],['Linen shirt','#E9DCC3',549],['Wide-leg denim','#3D5F8F',799],['Knit cardigan','#B9A3D9',699],['Cargo pants','#7E8B5A',749]];
+const CAMPUS=['IIIT Hyderabad','BITS Hyderabad','NALSAR','ISB','Osmania Univ.'];
+const STATUS=['new','packed','shipped','delivered','dispute'];
+const LABEL={new:'New',packed:'Packed',shipped:'Shipped',delivered:'Delivered',dispute:'Dispute'};
+let seed=7;const rnd=()=>(seed=(seed*9301+49297)%233280)/233280;
+const ORDERS=Array.from({length:38},(_,k)=>{const it=ITEMS[(rnd()*ITEMS.length)|0];const st=k<3?'dispute':STATUS[[0,0,1,1,2,2,3,3,3][(rnd()*9)|0]];
+  return {id:48210-k,item:it[0],color:it[1],price:it[2],buyer:NAMES[(rnd()*12)|0],seller:NAMES[(rnd()*12)|0],campus:CAMPUS[(rnd()*5)|0],status:st,mins:k*37+5};});
+ORDERS[0].note='Buyer says the jacket has a tear not shown in photos. Seller photo 3 shows the cuff mark only.';
+ORDERS[1].note='Not delivered after 4 days. Rider marked as delivered at Block C.';
+ORDERS[2].note='Wrong size received (M instead of L).';
+const SELLERS=[
+ {name:'Pranav M.',campus:'IIIT Hyderabad',color:'#C6F36B',items:6,id:true,mail:true,photos:true},
+ {name:'Tanvi J.',campus:'NALSAR',color:'#FFC2D6',items:3,id:true,mail:true,photos:false},
+ {name:'Varun D.',campus:'ISB',color:'#BFD7FF',items:11,id:true,mail:false,photos:true},
+ {name:'Neha B.',campus:'BITS Hyderabad',color:'#FFE0A3',items:2,id:true,mail:true,photos:true}];
+const PAYOUTS=NAMES.slice(0,8).map((n,k)=>({name:n,orders:2+((k*3)%7),amount:[4120,2680,9310,1450,3890,6020,980,2240][k],upi:n.split(' ')[0].toLowerCase()+'@okaxis',status:'due'}));
+const RULES=[{id:'first',t:'First sale bonus',d:'Coins when a seller makes their first sale',v:100,on:true},{id:'ref',t:'Referral',d:'Coins when an invited friend buys',v:75,on:true},{id:'back',t:'Cashback on orders',d:'Percent of order value back as coins',v:5,on:true,pct:true},{id:'streak',t:'Daily streak',d:'Coins for opening the app each day',v:5,on:false}];
+const S={view:'overview',range:'7d',filter:'all',q:'',sel:new Set(),sort:0};
+const navCount=()=>({orders:ORDERS.filter(o=>o.status==='dispute').length,sellers:SELLERS.length,payouts:PAYOUTS.filter(p=>p.status==='due').length});
+
+let tT;function toast(m,act,fn){$('#t-msg').textContent=m;const b=$('#t-act');b.hidden=!act;if(act){b.textContent=act;b.onclick=()=>{fn();$('#toast').classList.remove('on')};}$('#toast').classList.add('on');clearTimeout(tT);tT=setTimeout(()=>$('#toast').classList.remove('on'),act?6000:2800);}
+function nav(){const c=navCount();$('#nav').innerHTML=['overview','orders','sellers','payouts','rewards'].map(v=>`<button class="nav" data-v="${v}" ${S.view===v?'aria-current="page"':''} aria-label="${v[0].toUpperCase()+v.slice(1)}${c[v]?`, ${c[v]} need action`:''}"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linejoin="round">${ICON[v]}</svg><span class="t">${v[0].toUpperCase()+v.slice(1)}</span>${c[v]?`<span class="n">${c[v]}</span>`:''}</button>`).join('');
+ $$('.nav').forEach(b=>b.onclick=()=>{S.view=b.dataset.v;S.sel.clear();render();$('#main').focus();});}
+function head(t,p,extra=''){return `<div class="head"><div><h1>${t}</h1><p>${p}</p></div>${extra}</div>`;}
+function pill(s){return `<span class="pill s-${s}">${LABEL[s]}</span>`;}
+function ago(m){return m<60?m+' min ago':m<1440?Math.round(m/60)+' h ago':Math.round(m/1440)+' d ago';}
+
+const V={
+overview(){
+ const R={'7d':{gmv:184320,ord:212,aov:869,d:[18,22,27,31,24,38,52],lbl:['Mon','Tue','Wed','Thu','Fri','Sat','Sun'],dg:'+18%',do:'+12%',da:'+5%'},'30d':{gmv:702450,ord:846,aov:830,d:[142,168,190,212,0,0,0].slice(0,4),lbl:['Week 1','Week 2','Week 3','Week 4'],dg:'+31%',do:'+26%',da:'−3%'}}[S.range];
+ const max=Math.max(...R.d),W=640,H=200,bw=W/R.d.length;
+ const bars=R.d.map((v,k)=>{const h=v/max*(H-40);const x=k*bw+bw*.22,w=bw*.56,y=H-20-h;return `<g tabindex="0" role="img" aria-label="${R.lbl[k]}: ${v} orders"><rect class="bar ${S.range==='7d'&&k>=5?'wk':''}" x="${x}" y="${y}" width="${w}" height="${h}" rx="6"/><text class="tip" x="${x+w/2}" y="${y-6}" text-anchor="middle">${v}</text><text x="${x+w/2}" y="${H-4}" text-anchor="middle">${R.lbl[k]}</text></g>`;}).join('');
+ const cats=[['Tops',34],['Bottoms',27],['Dresses',16],['Outerwear',12],['Shoes',8],['Bags',3]];
+ return head('Good evening, Sweety','Here is how campus resale is doing.',`<div class="range" role="group" aria-label="Date range"><button data-r="7d" aria-pressed="${S.range==='7d'}">Last 7 days</button><button data-r="30d" aria-pressed="${S.range==='30d'}">Last 30 days</button></div>`)+
+ `<div class="kpis">
+  <div class="panel kpi"><small>Sales (GMV)</small><b>${money(R.gmv)}</b><span class="delta up">↑ ${R.dg}</span></div>
+  <div class="panel kpi"><small>Orders</small><b>${R.ord}</b><span class="delta up">↑ ${R.do}</span></div>
+  <div class="panel kpi"><small>Average order</small><b>${money(R.aov)}</b><span class="delta ${R.da.startsWith('−')?'down':'up'}">${R.da.startsWith('−')?'↓':'↑'} ${R.da}</span></div>
+  <div class="panel kpi alert"><small>Needs you today</small><b>${navCount().orders} disputes</b><button data-jump="dispute">Review disputes</button></div>
+ </div>
+ <div class="row2">
+  <div class="panel"><div class="ph"><h2>Orders per ${S.range==='7d'?'day':'week'}</h2><span>Hover a bar for the count</span></div>
+   <div class="chart"><svg viewBox="0 0 ${W} ${H}" preserveAspectRatio="none" aria-label="Orders chart">${bars}</svg></div>
+   ${S.range==='7d'?'<div class="legend"><span><i style="background:var(--forest)"></i>Weekday</span><span><i style="background:#9CC2B1"></i>Weekend</span></div>':''}</div>
+  <div class="panel"><div class="ph"><h2>What sells</h2><span>Share of orders</span></div>
+   <div class="cats">${cats.map(([c,v])=>`<div><span>${c}</span><span class="track"><i style="width:${v/34*100}%"></i></span><b>${v}%</b></div>`).join('')}</div></div>
+ </div>
+ <div class="panel" style="margin-top:14px"><div class="ph"><h2>Latest orders</h2><button class="btn btn-alt" data-v2="orders">See all orders</button></div>${table(ORDERS.slice(3,8),false)}</div>`;},
+orders(){
+ const counts=Object.fromEntries(['all',...STATUS].map(s=>[s,s==='all'?ORDERS.length:ORDERS.filter(o=>o.status===s).length]));
+ return head('Orders',`${ORDERS.length} orders this week. Click a row for details.`)+
+ `<div class="panel"><div class="toolbar"><label class="search"><svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><circle cx="11" cy="11" r="7"/><path d="M20 20l-4-4"/></svg><span class="sr">Search orders</span><input id="oq" placeholder="Search order, item or person" value="${S.q}"></label>
+  <div class="ftabs" role="group" aria-label="Filter by status">${['all',...STATUS].map(s=>`<button data-f="${s}" aria-pressed="${S.filter===s}">${s==='all'?'All':LABEL[s]}<em>${counts[s]}</em></button>`).join('')}</div></div>
+  <div class="bulk ${S.sel.size?'on':''}" id="bulk"><b id="bulk-n">${S.sel.size} selected</b><button data-bulk="packed">Mark packed</button><button data-bulk="shipped">Mark shipped</button><button class="ghost" data-bulk="clear">Clear</button></div>
+  <div id="tbl">${table(filtered(),true)}</div></div>`;},
+sellers(){
+ return head('Seller checks',`${SELLERS.length} new sellers waiting. Approve to let their listings go live.`)+
+ (SELLERS.length?`<div class="queue">${SELLERS.map((s,k)=>`<article class="panel seller" data-s="${k}"><div class="top"><span class="av" style="background:${s.color}" aria-hidden="true">${s.name[0]}</span><div><b>${s.name}</b><small>${s.campus} · ${s.items} items ready</small></div></div>
+  <ul class="checks"><li class="${s.id?'':'miss'}">Student ID matches name</li><li class="${s.mail?'':'miss'}">${s.mail?'College email verified':'College email not verified yet'}</li><li class="${s.photos?'':'miss'}">${s.photos?'Photos meet guidelines':'2 photos too dark, asked to retake'}</li></ul>
+  <div class="acts"><button class="btn btn-alt" data-rej="${k}">Ask for changes</button><button class="btn btn-main" data-ok="${k}">Approve</button></div></article>`).join('')}</div>`
+  :`<div class="panel empty"><b>All caught up</b>New sellers show up here after they upload a student ID.</div>`);},
+payouts(){
+ const due=PAYOUTS.filter(p=>p.status==='due'),paid=PAYOUTS.filter(p=>p.status==='paid');
+ const sumDue=due.reduce((a,p)=>a+p.amount,0);
+ return head('Payouts','Sellers get paid 48 hours after delivery, minus a 10% fee.',due.length?`<button class="btn btn-main" id="pay-all" style="flex:none">Pay all ${money(sumDue)}</button>`:'')+
+ `<div class="pay-sum"><div class="panel kpi"><small>Due this week</small><b>${money(sumDue)}</b></div><div class="panel kpi"><small>Paid this week</small><b>${money(paid.reduce((a,p)=>a+p.amount,0))}</b></div><div class="panel kpi"><small>Fees earned</small><b>${money((sumDue+paid.reduce((a,p)=>a+p.amount,0))/9)}</b></div></div>
+ <div class="panel"><div class="tw"><table><thead><tr><th>Seller</th><th>UPI</th><th class="num">Orders</th><th class="num">Amount</th><th>Status</th><th><span class="sr">Action</span></th></tr></thead><tbody>
+ ${PAYOUTS.map((p,k)=>`<tr style="cursor:default"><td><b>${p.name}</b></td><td>${p.upi}</td><td class="num">${p.orders}</td><td class="num"><b>${money(p.amount)}</b></td><td>${p.status==='due'?'<span class="pill s-packed">Due</span>':'<span class="pill s-shipped">Paid</span>'}</td><td>${p.status==='due'?`<button class="btn btn-alt" data-pay="${k}">Pay</button>`:''}</td></tr>`).join('')}
+ </tbody></table></div></div>`;},
+rewards(){
+ const on=RULES.filter(r=>r.on);
+ const est=on.reduce((a,r)=>a+(r.id==='first'?r.v*14:r.id==='ref'?r.v*22:r.id==='back'?184320*r.v/100:r.v*640*7),0);
+ return head('Coins and rewards','Change how buyers and sellers earn coins. 1 coin = ₹1.')+
+ `<div class="row2" style="margin-top:0"><div class="panel rules">${RULES.map((r,k)=>`<div class="rule"><div><b>${r.t}</b><small>${r.d}</small></div><label><span class="sr">${r.t} amount</span><input type="number" min="0" max="${r.pct?20:500}" value="${r.v}" data-rv="${k}" ${r.on?'':'disabled'} aria-describedby="u${k}"></label><button class="switch" role="switch" aria-checked="${r.on}" aria-label="${r.t}" data-rs="${k}"></button><small id="u${k}" class="sr">${r.pct?'percent':'coins'}</small></div>`).join('')}</div>
+ <div class="panel cost"><small style="color:var(--muted);font-weight:600">Estimated cost per week</small><b id="est">${money(est)}</b><p>Based on last week: 14 first sales, 22 referrals, ${money(184320)} in orders and 640 daily users. Keep this under 6% of sales (${money(184320*.06)}).</p>
+ <p style="margin-top:10px;font-weight:700;color:${est>184320*.06?'var(--red)':'var(--forest-2)'}">${est>184320*.06?'Over budget: lower cashback or turn off the streak.':'Within budget.'}</p></div></div>`;}
+};
+function filtered(){const q=S.q.toLowerCase();let l=ORDERS.filter(o=>(S.filter==='all'||o.status===S.filter)&&(`#LW${o.id} ${o.item} ${o.buyer} ${o.seller}`).toLowerCase().includes(q));return l.sort((a,b)=>S.sort?(a.price-b.price)*S.sort:a.mins-b.mins);}
+function table(list,selectable){
+ if(!list.length)return `<div class="empty"><b>No orders match</b>Try another word or clear the filter.<br><br><button class="btn btn-alt" data-clear>Clear search and filter</button></div>`;
+ return `<div class="tw"><table><thead><tr>${selectable?`<th><input type="checkbox" id="all" aria-label="Select all shown orders" ${list.every(o=>S.sel.has(o.id))?'checked':''}></th>`:''}<th>Order</th><th>Item</th><th>Buyer</th><th>Seller</th><th>Campus</th><th class="num">${selectable?`<button id="sortp" aria-label="Sort by price">Price ${S.sort>0?'↑':S.sort<0?'↓':'↕'}</button>`:'Price'}</th><th>Status</th><th>Placed</th></tr></thead><tbody>
+ ${list.map(o=>`<tr data-o="${o.id}" aria-selected="${S.sel.has(o.id)}" tabindex="0">${selectable?`<td><input type="checkbox" data-c="${o.id}" aria-label="Select order ${o.id}" ${S.sel.has(o.id)?'checked':''}></td>`:''}<td><b>#LW${o.id}</b></td><td><span class="item-cell"><span class="sw" style="background:${o.color}" aria-hidden="true"></span>${o.item}</span></td><td>${o.buyer}</td><td>${o.seller}</td><td>${o.campus}</td><td class="num">${money(o.price)}</td><td>${pill(o.status)}</td><td>${ago(o.mins)}</td></tr>`).join('')}</tbody></table></div>
+ ${selectable?`<div class="foot"><span>Showing ${list.length} of ${ORDERS.length}</span><span>Tip: Shift-click a checkbox to select a range</span></div>`:''}`;}
+
+let lastFocus;
+function openOrder(id){
+ const o=ORDERS.find(x=>x.id===id);lastFocus=document.activeElement;
+ const i=STATUS.indexOf(o.status);const flow=['new','packed','shipped','delivered'];const at=o.status==='dispute'?3:flow.indexOf(o.status);
+ const d=$('#drawer');d.hidden=false;
+ d.innerHTML=`<header><div><h2 id="dr-h">Order #LW${o.id}</h2><p>${ago(o.mins)} · ${pill(o.status)}</p></div><button class="x" id="dx" aria-label="Close">✕</button></header>
+ <div class="body">
+  ${o.note?`<div class="note"><b>Dispute:</b> ${o.note}</div>`:''}
+  <div style="display:flex;gap:12px;align-items:center"><span class="sw" style="background:${o.color};width:56px;height:56px;border-radius:14px"></span><div><b>${o.item}</b><p style="color:var(--muted);font-size:14px">${money(o.price)} + ₹49 delivery</p></div></div>
+  <dl class="dl"><dt>Buyer</dt><dd>${o.buyer}</dd><dt>Seller</dt><dd>${o.seller}</dd><dt>Campus</dt><dd>${o.campus}</dd><dt>Seller gets</dt><dd>${money(o.price*.9)} after the 10% fee</dd></dl>
+  <ol class="steps" aria-label="Order history">${['Placed','Packed by seller','Picked up by rider','Delivered'].map((s,k)=>`<li class="${k<=at?'done':''}"><i aria-hidden="true"></i><div><b>${s}</b><small>${k<=at?'Done':'Waiting'}</small></div></li>`).join('')}</ol>
+ </div>
+ <footer>${o.status==='dispute'
+  ?`<button class="btn btn-danger" id="refund">Refund buyer</button><button class="btn btn-main" id="resolve">Side with seller</button>`
+  :o.status==='delivered'?`<button class="btn btn-alt" id="dclose" style="flex:1">Close</button>`
+  :`<button class="btn btn-main" id="adv">Mark ${LABEL[flow[at+1]].toLowerCase()}</button>`}</footer>`;
+ requestAnimationFrame(()=>{$('#scrim').classList.add('on');d.classList.add('on');$('#dx').focus();});
+ $('#dx').onclick=closeDrawer;const c=$('#dclose');if(c)c.onclick=closeDrawer;
+ const adv=$('#adv');if(adv)adv.onclick=()=>{const prev=o.status;o.status=flow[at+1];closeDrawer();render();toast(`#LW${o.id} marked ${LABEL[o.status].toLowerCase()}`,'Undo',()=>{o.status=prev;render();});};
+ const rf=$('#refund');if(rf)rf.onclick=()=>confirmBox(`Refund ${money(o.price+49)} to ${o.buyer}?`,'The money goes back to the buyer\'s UPI in 1 to 3 days. The seller will not be paid for this order.','Refund buyer',()=>{o.status='delivered';o.note=null;closeDrawer();render();toast(`Refund of ${money(o.price+49)} sent to ${o.buyer}`);});
+ const rs=$('#resolve');if(rs)rs.onclick=()=>{o.status='delivered';o.note=null;closeDrawer();render();toast(`Dispute closed in favour of ${o.seller}`);};
+}
+function closeDrawer(){$('#scrim').classList.remove('on');const d=$('#drawer');d.classList.remove('on');setTimeout(()=>d.hidden=true,250);if(lastFocus&&document.body.contains(lastFocus))lastFocus.focus();}
+$('#scrim').onclick=closeDrawer;
+function confirmBox(h,p,label,fn){const c=$('#confirm');$('#cf-box').innerHTML=`<h2 id="cf-h">${h}</h2><p>${p}</p><div class="acts"><button class="btn btn-alt" id="cf-no">Cancel</button><button class="btn btn-main" style="flex:none" id="cf-yes">${label}</button></div>`;c.classList.add('on');$('#cf-yes').focus();
+ $('#cf-no').onclick=()=>c.classList.remove('on');$('#cf-yes').onclick=()=>{c.classList.remove('on');fn();};}
+document.addEventListener('keydown',e=>{if(e.key==='Escape'){if($('#confirm').classList.contains('on'))$('#confirm').classList.remove('on');else if($('#drawer').classList.contains('on'))closeDrawer();}});
+
+let lastChecked=null;
+function wire(){
+ $$('[data-r]').forEach(b=>b.onclick=()=>{S.range=b.dataset.r;render();});
+ $$('[data-jump]').forEach(b=>b.onclick=()=>{S.view='orders';S.filter='dispute';render();});
+ $$('[data-v2]').forEach(b=>b.onclick=()=>{S.view=b.dataset.v2;render();});
+ $$('tbody tr[data-o]').forEach(r=>{r.onclick=e=>{if(e.target.matches('input'))return;openOrder(+r.dataset.o);};r.onkeydown=e=>{if(e.key==='Enter'){e.preventDefault();openOrder(+r.dataset.o);}};});
+ $$('[data-f]').forEach(b=>b.onclick=()=>{S.filter=b.dataset.f;S.sel.clear();render();});
+ const oq=$('#oq');if(oq)oq.oninput=()=>{S.q=oq.value;$('#tbl').innerHTML=table(filtered(),true);wireTable();};
+ const cl=$('[data-clear]');if(cl)cl.onclick=()=>{S.q='';S.filter='all';render();};
+ wireTable();
+ $$('[data-bulk]').forEach(b=>b.onclick=()=>{const v=b.dataset.bulk;if(v==='clear'){S.sel.clear();render();return;}
+   const ids=[...S.sel];const prev=ids.map(id=>[id,ORDERS.find(o=>o.id===id).status]);ids.forEach(id=>{const o=ORDERS.find(o=>o.id===id);if(o.status!=='dispute')o.status=v;});
+   S.sel.clear();render();toast(`${ids.length} order${ids.length>1?'s':''} marked ${v}`,'Undo',()=>{prev.forEach(([id,s])=>ORDERS.find(o=>o.id===id).status=s);render();});});
+ $$('[data-ok]').forEach(b=>b.onclick=()=>removeSeller(+b.dataset.ok,true));
+ $$('[data-rej]').forEach(b=>b.onclick=()=>removeSeller(+b.dataset.rej,false));
+ $$('[data-pay]').forEach(b=>b.onclick=()=>{const p=PAYOUTS[+b.dataset.pay];confirmBox(`Pay ${money(p.amount)} to ${p.name}?`,`It goes to ${p.upi} through UPI and can't be pulled back once sent.`,'Send payout',()=>{p.status='paid';render();toast(`${money(p.amount)} sent to ${p.name}`);});});
+ const pa=$('#pay-all');if(pa)pa.onclick=()=>{const due=PAYOUTS.filter(p=>p.status==='due');confirmBox(`Pay ${due.length} sellers ${money(due.reduce((a,p)=>a+p.amount,0))}?`,'Each seller gets their amount by UPI. This can\'t be pulled back once sent.','Send all payouts',()=>{due.forEach(p=>p.status='paid');render();toast(`Paid ${due.length} sellers`);});};
+ $$('[data-rs]').forEach(b=>b.onclick=()=>{const r=RULES[+b.dataset.rs];r.on=!r.on;render();toast(`${r.t} turned ${r.on?'on':'off'}`);});
+ $$('[data-rv]').forEach(i=>i.onchange=()=>{const r=RULES[+i.dataset.rv];const v=Math.max(0,Math.min(+i.max,+i.value||0));r.v=v;render();toast(`${r.t} set to ${v}${r.pct?'%':' coins'}`);});
+}
+function wireTable(){
+ const all=$('#all');if(all)all.onchange=()=>{const l=filtered();l.forEach(o=>all.checked?S.sel.add(o.id):S.sel.delete(o.id));syncSel();};
+ $$('[data-c]').forEach(c=>c.onclick=e=>{const id=+c.dataset.c;const ids=filtered().map(o=>o.id);
+   if(e.shiftKey&&lastChecked!=null){const [a,b]=[ids.indexOf(lastChecked),ids.indexOf(id)].sort((x,y)=>x-y);ids.slice(a,b+1).forEach(x=>c.checked?S.sel.add(x):S.sel.delete(x));}
+   else c.checked?S.sel.add(id):S.sel.delete(id);lastChecked=id;syncSel();});
+ const sp=$('#sortp');if(sp)sp.onclick=()=>{S.sort=S.sort>0?-1:S.sort<0?0:1;$('#tbl').innerHTML=table(filtered(),true);wireTable();};
+}
+function syncSel(){$$('tbody tr[data-o]').forEach(r=>{const on=S.sel.has(+r.dataset.o);r.setAttribute('aria-selected',on);const c=r.querySelector('input');if(c)c.checked=on;});
+ const bk=$('#bulk');bk.classList.toggle('on',S.sel.size>0);$('#bulk-n').textContent=S.sel.size+' selected';}
+function removeSeller(k,ok){const s=SELLERS[k];const card=$(`[data-s="${k}"]`);card.classList.add('gone');
+ setTimeout(()=>{SELLERS.splice(k,1);render();toast(ok?`${s.name} approved. ${s.items} listings are live.`:`Asked ${s.name} to fix their profile`,'Undo',()=>{SELLERS.splice(k,0,s);render();});},matchMedia('(prefers-reduced-motion: reduce)').matches?0:300);}
+function render(){nav();$('#main').innerHTML=V[S.view]();wire();}
+render();
+</script>
+</body>
+</html>
