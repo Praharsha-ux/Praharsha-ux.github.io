@@ -20,7 +20,7 @@
     if (!e.isIntersecting) return;
     const el = e.target, end = +el.dataset.count, pre = el.dataset.pre || '', suf = el.dataset.suf || '';
     const t0 = performance.now(), dur = 1100;
-    const step = t => { const p = Math.min(1, (t - t0) / dur), v = Math.round(end * (1 - Math.pow(1 - p, 3)));
+    const step = t => { const p = Math.max(0, Math.min(1, (t - t0) / dur)), v = Math.round(end * (1 - Math.pow(1 - p, 3)));
       el.textContent = pre + v + suf; if (p < 1) requestAnimationFrame(step); };
     requestAnimationFrame(step); countIO.unobserve(el);
   }), { threshold: .6 }) : null;
