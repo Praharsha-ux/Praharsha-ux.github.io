@@ -16,6 +16,7 @@
 <link rel="stylesheet" href="../assets/site.css">
 <style>
 .steps{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:14px;margin-top:22px}
+.hero .sub.studio-sub{margin:56px auto 0;max-width:560px;font-size:16.5px;line-height:1.6}
 .step{background:var(--tint);border-radius:20px;padding:20px}
 .step b{display:block;font:800 34px var(--head);color:var(--sky)}
 .step h4{font-size:19px;margin:6px 0 6px}
@@ -34,7 +35,7 @@
 <body>
 <nav class="nav"><div class="wrap"><div class="bar">
   <a class="brand" href="#top">simple.things studio</a>
-  <ul><li><a href="#build">What I build</a></li><li><a href="#how">How it works</a></li><li><a href="#contact">Contact</a></li></ul>
+  <ul><li><a href="#projects">Projects</a></li><li><a href="#build">What I build</a></li><li><a href="#how">How it works</a></li><li><a href="#contact">Contact</a></li></ul>
   <a class="btn sm" href="#contact">Book a free call</a>
 </div></div></nav>
 
@@ -44,7 +45,7 @@
   <div class="top"><span>Tools, apps and extensions</span><span>Taking projects for 2027</span></div>
   <h1>studio</h1>
   <span class="sign big" aria-hidden="true">simple things</span>
-  <p class="sub">I design and build the tool your team keeps wishing it had: an internal dashboard, a first version of your app, or a Chrome extension. Designed and built by one person, from the first call to handover.</p>
+  <p class="sub studio-sub">I design and build the tool your team keeps wishing it had: an internal dashboard, a first version of your app, or a Chrome extension. Designed and built by Praharsha, from the first call to handover.</p>
   <svg class="wave" viewBox="0 0 1000 200" preserveAspectRatio="none" aria-hidden="true"><path d="M0 70 Q0 112 42 108 C330 62 670 62 958 108 Q1000 112 1000 70 V200 H0 Z"/></svg>
   <div class="pills">
     <button class="copy" data-email="ksaipraharsha@gmail.com"><span class="tip">Email copied</span>ksaipraharsha@gmail.com</button>
@@ -53,12 +54,53 @@
   </div>
 </header>
 
+
+<section class="box" id="projects">
+  <div class="head rv">
+    <h2>Projects</h2>
+    <div class="filters" role="group" aria-label="Filter projects">
+      <button aria-pressed="true" data-f="all">All</button><button aria-pressed="false" data-f="teams">Built for teams</button><button aria-pressed="false" data-f="clients">Client and design work</button><button aria-pressed="false" data-f="own">My own products</button>
+    </div>
+  </div>
+
+  <div data-group="teams">
+    <div class="head" style="margin-top:30px"><h3 style="font-size:24px">Built for teams</h3><span class="sign">tools people use every day</span></div>
+    <div class="cards">
+      <a class="card rv" href="../work/tnq-hub/"><div class="pic"><img src="../assets/shots/tracker-01-dashboard.webp" alt="Team dashboard with project health and who is working on what" loading="lazy"></div><span class="tag">Team platform · AI data operations team</span><h3>TnQ Hub</h3><p>One place to see who's doing what. Used daily by 8 people and reused by a second team.</p><span class="go">Read the case study <i>→</i></span></a>
+      <a class="card rv" href="../work/relay/"><div class="pic"><img src="../assets/shots/relay-02-inbox-drafts.webp" alt="Review inbox with drafted daily updates waiting for approval" loading="lazy"></div><span class="tag">Ops hub · 4 team leads</span><h3>Relay</h3><p>The daily brief writes itself from meetings and chats, and a lead approves it in one step.</p><span class="go">Read the case study <i>→</i></span></a>
+      <a class="card rv" href="../work/doubt-desk/"><div class="pic"><img src="../assets/shots/doubtdesk-extension-cover.webp" alt="Chrome extension with rules, a chat answer and raised questions" loading="lazy"></div><span class="tag">Chrome extension · 78 daily users</span><h3>Doubt Desk</h3><p>The same answer for everyone, straight from the rulebook. Unclear cases go to a lead.</p><span class="go">Read the case study <i>→</i></span></a>
+    </div>
+  </div>
+
+  <div data-group="clients">
+    <div class="head" style="margin-top:44px"><h3 style="font-size:24px">Client and design work</h3><span class="sign">apps and redesigns</span></div>
+    <div class="cards four">
+      <a class="card rv" href="../projects/troupex/"><div class="pic"><img src="../assets/ux/troupex.webp" alt="Creator profile screens on two phones" loading="lazy"></div><span class="tag">Client · TroupeX</span><h3>TroupeX</h3><p>A mobile MVP where artists and filmmakers build profiles, find verified work and meet studios.</p><span class="go">Read the case study <i>→</i></span></a>
+      <a class="card rv" href="../projects/touch/"><div class="pic"><img src="../assets/ux/touch.webp" alt="Social app profile and group screens" loading="lazy"></div><span class="tag">App redesign</span><h3>Touch</h3><p>A creator social app redesigned from onboarding to posting, with a cleaner feed and groups.</p><span class="go">Read the case study <i>→</i></span></a>
+      <a class="card rv" href="../projects/fantasy-cricket/"><div class="pic"><img src="../assets/ux/fantasy.webp" alt="Fantasy cricket match and contest screens" loading="lazy"></div><span class="tag">Product design</span><h3>Fantasy cricket</h3><p>Build a team, join contests, follow live scores and manage a wallet in one quick flow.</p><span class="go">Read the case study <i>→</i></span></a>
+      <a class="card rv" href="../projects/smart-home/"><div class="pic light"><img src="../assets/ux/smarthome.webp" alt="Smart home app screens grouped by room" loading="lazy"></div><span class="tag">UX review</span><h3>Smart home</h3><p>What works in a room-based smart home app, and what I would change.</p><span class="go">Read the review <i>→</i></span></a>
+    </div>
+    <div class="cards two" style="margin-top:18px">
+      <a class="card rv" href="../projects/loopwear/"><div class="pic"><img src="../assets/projects/loopwear/1.webp" alt="Campus resale marketplace app and ops dashboard" loading="lazy"></div><span class="tag">Concept · marketplace</span><h3>Loopwear</h3><p>A campus resale marketplace with a buyer app and an ops dashboard.</p><span class="go">Open <i>→</i></span></a>
+      <a class="card rv" href="../projects/roundup/"><div class="pic"><img src="../assets/projects/roundup/1.webp" alt="Group plan app turning a chat into one plan" loading="lazy"></div><span class="tag">Concept · group planning</span><h3>Roundup</h3><p>A 200-message group chat turned into one plan: date, place, budget and who's in.</p><span class="go">Open <i>→</i></span></a>
+    </div>
+  </div>
+
+  <div data-group="own">
+    <div class="head" style="margin-top:44px"><h3 style="font-size:24px">My own products</h3><span class="sign">shipped and live</span></div>
+    <div class="cards two">
+      <a class="card rv" href="../projects/doodlenote/"><div class="pic light" style="background:#f3e9ef"><img src="../doodlenote/img/note-garden.png" alt="Doodlenote sticky note with a garden theme" loading="lazy" style="object-fit:contain;padding:22px"></div><span class="tag">Desktop app · Windows and Mac</span><h3>Doodlenote</h3><p>Sticky notes people enjoy opening: checklists, stickers, templates and a drawer for done tasks.</p><span class="go">Learn more <i>→</i></span></a>
+      <a class="card rv" href="../projects/humlings/"><div class="pic light" style="background:#e6e1f3;display:flex;align-items:center;justify-content:center"><img src="../humlings/favicon.svg" alt="Humlings" loading="lazy" style="width:26%;height:auto;object-fit:contain"></div><span class="tag">Web app · AI on your device</span><h3>Humlings</h3><p>Things around you wake up and sing. Nothing you photograph leaves your phone.</p><span class="go">Learn more <i>→</i></span></a>
+    </div>
+  </div>
+</section>
+
 <section class="box svc" id="build">
   <div class="head rv"><h2>What I build</h2><span class="sign">three kinds of work</span></div>
   <div class="cards">
-    <div class="card rv"><div class="pic"><img src="../assets/shots/tracker-01-dashboard.webp" alt="A team dashboard showing project health and who is working on what" loading="lazy"></div><span class="tag">For teams that run on spreadsheets</span><h3>Internal tools and dashboards</h3><p>Trackers, team hubs, approval flows and daily reports that replace the sheet everyone is scared to edit.</p><p class="examples">Examples: <a href="../work/tnq-hub/">TnQ Hub</a> · <a href="../work/relay/">Relay</a></p></div>
-    <div class="card rv"><div class="pic"><img src="../assets/ux/troupex.webp" alt="Mobile app screens for a creator marketplace" loading="lazy"></div><span class="tag">For founders with an idea</span><h3>MVP apps and websites</h3><p>The first version of your product, designed and built so you can show real users, not a slide.</p><p class="examples">Examples: <a href="../projects/troupex/">TroupeX</a> · <a href="../projects/loopwear/">Loopwear</a> · <a href="../projects/doodlenote/">Doodlenote</a></p></div>
-    <div class="card rv"><div class="pic"><img src="../assets/shots/doubtdesk-extension-cover.webp" alt="A Chrome extension panel with rules, a chat answer and open questions" loading="lazy"></div><span class="tag">For repeat work done by hand</span><h3>Chrome extensions and AI workflows</h3><p>Small tools that sit where the work happens and do the boring part, with AI where it actually helps.</p><p class="examples">Examples: <a href="../work/doubt-desk/">Doubt Desk</a> · <a href="../projects/humlings/">Humlings</a></p></div>
+    <div class="card rv"><div class="pic"><img src="../assets/shots/tracker-01-dashboard.webp" alt="A team dashboard showing project health and who is working on what" loading="lazy"></div><span class="tag">For teams that run on spreadsheets</span><h3>Internal tools and dashboards</h3><p>Trackers, team hubs, approval flows and daily reports that replace the sheet everyone is scared to edit.</p></div>
+    <div class="card rv"><div class="pic"><img src="../assets/ux/troupex.webp" alt="Mobile app screens for a creator marketplace" loading="lazy"></div><span class="tag">For founders with an idea</span><h3>MVP apps and websites</h3><p>The first version of your product, designed and built so you can show real users, not a slide.</p></div>
+    <div class="card rv"><div class="pic"><img src="../assets/shots/doubtdesk-extension-cover.webp" alt="A Chrome extension panel with rules, a chat answer and open questions" loading="lazy"></div><span class="tag">For repeat work done by hand</span><h3>Chrome extensions and AI workflows</h3><p>Small tools that sit where the work happens and do the boring part, with AI where it actually helps.</p></div>
   </div>
 </section>
 
@@ -107,7 +149,7 @@
 </section>
 </div>
 
-<footer><div class="wrap"><span>© 2026 simple.things studio · Praharsha</span></div></footer>
+<footer><div class="wrap"><span>© 2026 simple.things studio · Sai Praharsha</span></div></footer>
 <script src="../assets/site.js" defer></script>
 </body>
 </html>
